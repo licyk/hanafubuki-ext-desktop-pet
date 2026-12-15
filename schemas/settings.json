@@ -1,0 +1,160 @@
+[
+  {
+    "key": "size",
+    "kind": "select",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Size",
+        "zh": "显示大小"
+      }
+    },
+    "default": "normal",
+    "options": [
+      {
+        "value": "small",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Small",
+            "zh": "小"
+          }
+        }
+      },
+      {
+        "value": "normal",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Medium",
+            "zh": "中"
+          }
+        }
+      },
+      {
+        "value": "large",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Large",
+            "zh": "大"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "key": "expression",
+    "kind": "select",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Expression",
+        "zh": "常用表情"
+      }
+    },
+    "default": "Normal",
+    "options": [
+      {
+        "value": "Normal",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Normal",
+            "zh": "普通"
+          }
+        }
+      },
+      {
+        "value": "Smile",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Smile",
+            "zh": "微笑"
+          }
+        }
+      },
+      {
+        "value": "Surprise",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Surprise",
+            "zh": "惊讶"
+          }
+        }
+      },
+      {
+        "value": "Sleep",
+        "label": {
+          "kind": "literal",
+          "text": {
+            "en": "Sleepy",
+            "zh": "困倦"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "key": "follow",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Follow the pointer",
+        "zh": "跟随指针"
+      }
+    },
+    "default": true
+  },
+  {
+    "key": "bubbles",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Show speech bubbles",
+        "zh": "显示气泡"
+      }
+    },
+    "default": true
+  },
+  {
+    "key": "doze",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Nap when idle",
+        "zh": "空闲时打盹"
+      }
+    },
+    "default": true
+  },
+  {
+    "key": "paused",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Pause motion",
+        "zh": "暂停动作"
+      }
+    },
+    "default": false
+  },
+  {
+    "key": "reduced",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Reduce motion",
+        "zh": "减少动态效果"
+      }
+    },
+    "default": false
+  }
+]

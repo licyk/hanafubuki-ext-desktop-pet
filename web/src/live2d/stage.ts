@@ -1,0 +1,217 @@
+import { openModel } from "./core";
+import { hitTest } from "./hit";
+import { projection, type Projection } from "./projection";
+import { renderer, webgl } from "./renderer";
+import { software } from "./software";
+import { bytes, scene } from "./assets";
+import { animation, type Action, type Direction, type Face } from "./motion";
+import type { Preferences } from "../shared/words";
+
+export interface StageEvents {
+  lost: () => void;
+  restored: () => void;
+  failure: (reason: unknown) => void;
+}
+export type Stage = ReturnType<typeof createStage>;
+
+export function createStage(
+  canvas: HTMLCanvasElement,
+  images: HTMLImageElement[],
+  prefs: Preferences,
+  events: StageEvents,
+  preview = false,
+) {
+  if (!window.PurismCore) throw Error("Purism Core");
+  const live = openModel(window.PurismCore, bytes());
+  try {
+    const { model } = live;
+    const actor = animation(model.parameters, scene);
+    const hit = preview
+      ? null
+      : hitTest(model.drawables, scene.hitAreas, images);
+    const gl = webgl(canvas);
+    model.update();
+    const draw = () =>
+      gl ? renderer(gl, model, images) : software(canvas, model, images);
+    let painter = draw();
+    let view: Projection;
+    let ratio = 1,
+      ready = false,
+      hidden = false,
+      lost = false,
+      stopped = false;
+    let timer = 0,
+      last = 0;
+    let lastEvent = performance.now();
+    let target: Direction = { x: 0, y: 0 };
+    let reaction: Face | undefined;
+    const still = () => preview || prefs.reduced || prefs.paused;
+    function wake() {
+      if (timer || stopped || hidden || document.hidden || lost || !ready)
+        return;
+      timer = requestAnimationFrame(frame);
+    }
+    function pause() {
+      if (timer) cancelAnimationFrame(timer);
+      timer = 0;
+      last = 0;
+    }
+    function frame(time: number) {
+      timer = 0;
+      const idleFor = time - lastEvent;
+      const relaxed =
+        idleFor > 3500 && (actor.action === "Sleep" || actor.action === "Idle");
+      const fps = relaxed ? (gl ? 12 : 8) : gl ? 30 : 18;
+      const elapsed = last ? time - last : 0;
+      if (!still() && last && elapsed < 1000 / fps - 0.75) {
+        wake();
+        return;
+      }
+      last = time;
+      try {
+        if (
+          !still() &&
+          prefs.doze &&
+          actor.action === "Idle" &&
+          idleFor > 90_000
+        )
+          actor.play("Sleep");
+        const style = still()
+          ? { ...prefs, paused: true, expression: reaction ?? prefs.expression }
+          : prefs;
+        actor.step(Math.min(elapsed / 1000, 0.14), style, target);
+        model.update();
+        painter.render(view);
+      } catch (error) {
+        pause();
+        events.failure(error);
+        return;
+      }
+      if (!still()) wake();
+    }
+    function visibility() {
+      pause();
+      wake();
+    }
+    function reset() {
+      view = projection(
+        model.canvasinfo,
+        canvas.width,
+        canvas.height,
+        prefs.size,
+      );
+      visibility();
+    }
+    function resize(dpr: number) {
+      ratio = dpr;
+      const width = canvas.clientWidth,
+        height = canvas.clientHeight;
+      if (!width || !height) {
+        ready = false;
+        pause();
+        return;
+      }
+      const scale = gl ? dpr : Math.min(dpr, 1.5);
+      const w = Math.round(width * scale),
+        h = Math.round(height * scale);
+      if (!ready || canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        ready = true;
+        reset();
+      }
+    }
+    const observer = new ResizeObserver(() => resize(ratio));
+    observer.observe(canvas);
+    const visible = new IntersectionObserver((entries) => {
+      hidden = !entries[0].isIntersecting;
+      visibility();
+    });
+    visible.observe(canvas);
+    function disconnected(event: Event) {
+      event.preventDefault();
+      lost = true;
+      pause();
+      events.lost();
+    }
+    function restored() {
+      try {
+        painter.dispose();
+        painter = draw();
+        lost = false;
+        events.restored();
+        wake();
+      } catch (error) {
+        events.failure(error);
+      }
+    }
+    canvas.addEventListener("webglcontextlost", disconnected);
+    canvas.addEventListener("webglcontextrestored", restored);
+    document.addEventListener("visibilitychange", visibility);
+
+    return {
+      resize,
+      change(value: Preferences) {
+        const wasStill = still();
+        prefs = value;
+        reaction = undefined;
+        if (wasStill || (!prefs.doze && actor.action === "Sleep"))
+          actor.play("Idle");
+        lastEvent = performance.now();
+        reset();
+      },
+      get sleeping() {
+        return actor.action === "Sleep";
+      },
+      play(name: Action, right = false, face?: Face) {
+        lastEvent = performance.now();
+        if (still()) {
+          reaction = face;
+          wake();
+          return 0;
+        }
+        const duration = actor.play(name, right);
+        wake();
+        return duration;
+      },
+      point(x: number, y: number) {
+        if (!ready || !hit) return null;
+        const rect = canvas.getBoundingClientRect();
+        const [px, py] = view.unproject(
+          ((x - rect.left) * canvas.width) / rect.width,
+          ((y - rect.top) * canvas.height) / rect.height,
+        );
+        return hit(px, py);
+      },
+      look(x: number, y: number) {
+        if (still()) return;
+        lastEvent = performance.now();
+        if (actor.action === "Sleep") actor.play("Idle");
+        if (!prefs.follow) return;
+        const rect = canvas.getBoundingClientRect();
+        const clamp = (v: number) => Math.max(-1, Math.min(1, v));
+        target = {
+          x: clamp(((x - rect.left) / rect.width) * 2 - 1),
+          y: clamp((0.42 - (y - rect.top) / rect.height) * 2),
+        };
+      },
+      center() {
+        target = { x: 0, y: 0 };
+      },
+      dispose() {
+        stopped = true;
+        pause();
+        observer.disconnect();
+        visible.disconnect();
+        canvas.removeEventListener("webglcontextlost", disconnected);
+        canvas.removeEventListener("webglcontextrestored", restored);
+        document.removeEventListener("visibilitychange", visibility);
+        painter.dispose();
+        live.release();
+      },
+    };
+  } catch (error) {
+    live.release();
+    throw error;
+  }
+}

@@ -1,0 +1,48 @@
+schema = 1
+id = "io.github.licyk.desktop-pet"
+name = { en = "Hana · Desktop pet", zh = "小花 · 桌宠" }
+version = "0.1.0"
+publisher = "licyk"
+license = "GPL-3.0-only"
+description = { en = "A little cat companion for your workspace, instance manager or desktop.", zh = "一只会挥手、打盹的猫娘，陪你在主界面、实例管理或桌面上工作。" }
+
+[engines]
+hanafubuki = ">=0.4.51, <0.5"
+api = 2
+
+[update]
+url = "https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest/download/latest.json"
+
+[contributes]
+settings = "schemas/settings.json"
+hideSettingsOverview = true
+
+[[contributes.ui]]
+slot = "settings.sections"
+kind = "frame"
+entry = "ui/settings/index.html"
+id = "preferences"
+title = { en = "Hana · Desktop pet", zh = "小花 · 桌宠" }
+icon = { lucide = "cat" }
+order = 10
+wasm = true
+
+[[contributes.ui]]
+slot = "shell.overlay"
+kind = "frame"
+entry = "ui/pet/index.html"
+id = "pet"
+title = { en = "Hana", zh = "小花" }
+overlay = { anchor = "bottom-end", draggable = true, offset = { pxX = 24, pxY = 24 }, size = { width = 204, height = 292 } }
+windows = ["main", "instanceManagement"]
+floatingWindow = "desktop"
+wasm = true
+
+[[contributes.ui]]
+slot = "windows"
+kind = "frame"
+entry = "ui/pet/index.html"
+id = "desktop"
+title = { en = "Hana", zh = "小花" }
+window = { mode = "floating", width = 248, height = 344, alwaysOnTop = true, frameless = true }
+wasm = true

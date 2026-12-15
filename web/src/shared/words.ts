@@ -1,0 +1,108 @@
+import fields from "../../../schemas/settings.json";
+import type { Style } from "../live2d/motion";
+import type { Size } from "../live2d/projection";
+
+export type Preferences = Style & {
+  doze: boolean;
+  bubbles: boolean;
+  size: Size;
+};
+export const defaults = Object.fromEntries(
+  fields.map((field) => [field.key, field.default]),
+) as Preferences;
+export const moves = ["main", "instanceManagement", "floating"] as const;
+export type Place = (typeof moves)[number];
+export const icons = {
+  main: "house",
+  instanceManagement: "panels-top-left",
+  floating: "picture-in-picture-2",
+};
+const words = {
+  title: ["Hana", "小花"],
+  pet: ["Pet Hana", "摸摸小花"],
+  menu: ["Pet menu", "桌宠菜单"],
+  closeMenu: ["Close menu", "收起菜单"],
+  close: ["Close and return home", "关闭并回主界面"],
+  drag: ["Drag to move", "拖动悬浮窗"],
+  main: ["Go home", "回主界面"],
+  instanceManagement: ["Instance manager", "去实例管理"],
+  floating: ["Float on desktop", "悬浮到桌面"],
+  choose: ["Show Hana in", "显示位置"],
+  reset: ["Reset position", "重置位置"],
+  resetDone: ["Position reset", "已重置位置"],
+  pause: ["Pause", "暂停动作"],
+  resume: ["Resume", "恢复动作"],
+  settings: ["Pet settings", "桌宠设置"],
+  action: ["Say hello", "打个招呼"],
+  play: ["Play", "互动"],
+  pat: ["Pat", "摸头"],
+  twitch: ["Ears", "动动耳朵"],
+  happy: ["Cheer", "开心"],
+  greet: ["Wave", "挥手"],
+  paused: ["Paused", "已暂停"],
+  gentle: ["Reduced motion", "已减少动态效果"],
+  live: ["Active", "活动中"],
+  preview: ["Preview", "预览"],
+  appearance: ["Appearance", "外观"],
+  behavior: ["Interaction", "互动"],
+  motion: ["Motion", "动作"],
+  followInfo: [
+    "Only while the pointer is inside Hana’s frame.",
+    "仅在桌宠区域内跟随。",
+  ],
+  napInfo: [
+    "After 90 seconds. Touch Hana to wake her.",
+    "90 秒没有互动就会打盹，轻触可唤醒。",
+  ],
+  gentleInfo: [
+    "Keep expressions and bubbles without tracking, jumping or loops.",
+    "保留表情和气泡，停止跟随、跳跃与循环动作。",
+  ],
+  osInfo: [
+    "Your system has reduced motion turned on.",
+    "系统已开启减少动态效果。",
+  ],
+  placeHint: [
+    "Use the grip above Hana to move her. Closing a destination brings her home.",
+    "拖动小花上方的手柄调整位置。关闭目标窗口后，小花会回到主界面。",
+  ],
+  how: [
+    "Tap Hana’s head, ears, hand or tail. Use Enter to pet her.",
+    "轻点头、耳朵、手或尾巴试试。聚焦角色后按回车也可以摸头。",
+  ],
+  retry: ["Retry", "重试"],
+  loading: ["Waking up…", "小花醒来中…"],
+  failed: ["Hana couldn’t load", "小花加载失败"],
+  lost: ["Restoring the drawing…", "正在恢复画面…"],
+  saveError: ["Couldn’t save your changes", "设置未保存"],
+  error: ["That didn’t work", "操作失败"],
+  moveError: [
+    "Couldn’t move. Choose an available instance or try again.",
+    "移动失败，请选择可用实例或重试。",
+  ],
+  hello: ["Hello there!", "你好呀！"],
+  purr: ["Purrr…", "呼噜呼噜…"],
+  listen: ["I’m listening!", "耳朵竖起来啦！"],
+  yay: ["Yay!", "好耶！"],
+  wake: ["I’m awake!", "我醒啦！"],
+  here: ["Here I am!", "我来啦！"],
+  napping: ["Zzz…", "呼…"],
+  rest: ["Taking a break", "休息一下"],
+  back: ["I’m back!", "回来啦！"],
+};
+export type Word = keyof typeof words;
+export function translate(locale: string, key: Word) {
+  return words[key][locale.startsWith("zh") ? 1 : 0];
+}
+export function fieldLabel(key: keyof Preferences, locale: string) {
+  const code = locale.startsWith("zh") ? "zh" : "en";
+  const field = fields.find((f) => f.key === key)!;
+  return {
+    title: field.label.text[code],
+    items:
+      field.options?.map((o) => ({
+        value: o.value,
+        label: o.label.text[code],
+      })) ?? [],
+  };
+}
