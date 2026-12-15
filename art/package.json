@@ -1,0 +1,19 @@
+{
+  "name": "hana-model-authoring",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "draw": "bun src/build.ts",
+    "model": "bash tools/compile.sh"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "ag-psd": "34.2.6",
+    "pngjs": "7.0.0",
+    "maxrects-packer": "3.0.0",
+    "@types/pngjs": "6.0.5",
+    "@types/node": "^24.0.0",
+    "typescript": "~5.9.0"
+  }
+}
