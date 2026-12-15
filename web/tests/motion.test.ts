@@ -1,0 +1,144 @@
+import { expect, test } from "bun:test";
+import { readFileSync } from "node:fs";
+import { hana } from "./hana";
+import {
+  animation,
+  sample,
+  type Action,
+  type Assets,
+} from "../src/live2d/motion";
+import { physics } from "../src/live2d/physics";
+import manifest from "../../model/Hana.model3.json";
+
+const refs = manifest.FileReferences;
+function read(file: string) {
+  return JSON.parse(readFileSync("../model/" + file, "utf8"));
+}
+const scene: Assets = {
+  motions: Object.fromEntries(
+    Object.entries(refs.Motions).map(([name, [m]]) => [
+      name,
+      { ...read(m.File), ...m },
+    ]),
+  ),
+  expressions: Object.fromEntries(
+    refs.Expressions.map((e) => [e.Name, read(e.File)]),
+  ),
+  physics: read(refs.Physics),
+};
+const style = {
+  paused: false,
+  reduced: false,
+  follow: true,
+  expression: "Normal" as const,
+};
+const aim = { x: 0, y: 0 };
+
+test("all motion keyframes match the evaluator, including ends of restricted Béziers", () => {
+  for (const motion of Object.values(scene.motions)) {
+    for (const curve of motion.Curves) {
+      const keys = curve.Segments;
+      expect(sample(keys, 0)).toBe(keys[1]);
+      for (let i = 2; i < keys.length; i += 7) {
+        expect(keys[i]).toBe(1);
+        expect(sample(keys, keys[i + 5])).toBeCloseTo(keys[i + 6], 5);
+      }
+    }
+  }
+});
+
+test("play every scene through Core without invalid geometry or parameter overflow", () => {
+  const { model, release } = hana();
+  try {
+    const p = model.parameters;
+    const actor = animation(p, scene);
+    for (const [name, motion] of Object.entries(scene.motions)) {
+      const seconds = actor.play(name as Action);
+      for (let i = 0; i < seconds * 30 + 1; i++) {
+        actor.step(1 / 30, style, {
+          x: Math.sin(i * 0.03),
+          y: Math.cos(i * 0.05),
+        });
+        expect(
+          p.values.every(
+            (v, i) => v >= p.minimumValues[i] && v <= p.maximumValues[i],
+          ),
+        ).toBeTrue();
+        model.update();
+        expect(model.getLastError()).toBe(0);
+        expect(
+          model.drawables.vertexPositions.every((v) =>
+            v.every(Number.isFinite),
+          ),
+        ).toBeTrue();
+      }
+      if (!motion.Meta.Loop && name !== "Transfer")
+        expect(actor.action).toBe("Idle");
+    }
+  } finally {
+    release();
+  }
+});
+
+test("the selected ear moves first and the eyes stay closed across a sleep loop", () => {
+  const { model, release } = hana();
+  try {
+    const p = model.parameters;
+    const read = (name: string) => p.values[p.ids.indexOf("Param" + name)];
+    const actor = animation(p, scene);
+    actor.play("Twitch", true);
+    actor.step(0.14, style, aim);
+    expect(read("EarR")).toBeGreaterThan(0.9);
+    expect(read("EyeROpen")).toBeLessThan(read("EyeLOpen"));
+    actor.play("Sleep");
+    for (let i = 0; i < 310; i++) {
+      actor.step(1 / 30, style, aim);
+      if (i > 12) expect(read("EyeLOpen")).toBe(0);
+    }
+    actor.play("Happy");
+    actor.step(
+      0.2,
+      { ...style, reduced: true, expression: "Smile" },
+      { x: 0.75, y: 0.9 },
+    );
+    expect(read("Jump")).toBe(0);
+    expect(read("EyeBallX")).toBe(0);
+    expect(read("Cheek")).toBeGreaterThan(0.6);
+  } finally {
+    release();
+  }
+});
+
+test("suspended hair, ribbons and clothes swing then settle at different frame rates", () => {
+  const { model, release } = hana();
+  try {
+    const p = model.parameters;
+    for (const fps of [10, 30, 60]) {
+      const dynamics = physics(p, scene.physics);
+      const tracks = ["HairFront", "HairSide", "Ribbon", "Skirt", "Bow"].map(
+        (name) => p.ids.indexOf("Param" + name),
+      );
+      const peaks = tracks.map(() => 0);
+      const set = (name: string, value: number) =>
+        (p.values[p.ids.indexOf("Param" + name)] = value);
+      for (let i = 0; i < fps * 7; i++) {
+        const amount = i < fps ? Math.sin((i / fps) * Math.PI * 2) : 0;
+        set("AngleZ", amount * 18);
+        set("AngleX", amount * 12);
+        set("Jump", amount * 0.55);
+        set("BodyAngleZ", amount * 5);
+        dynamics.advance(1 / fps);
+        tracks.forEach(
+          (index, k) =>
+            (peaks[k] = Math.max(peaks[k], Math.abs(p.values[index]))),
+        );
+      }
+      expect(peaks.every((v) => v > 0.015 && v <= 1)).toBeTrue();
+      expect(
+        tracks.every((index) => Math.abs(p.values[index]) < 0.01),
+      ).toBeTrue();
+    }
+  } finally {
+    release();
+  }
+});
