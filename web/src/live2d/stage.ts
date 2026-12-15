@@ -91,8 +91,21 @@ export function createStage(
         const style = still()
           ? { ...prefs, paused: true, expression: reaction ?? prefs.expression }
           : prefs;
+        const spring =
+          actor.action === "Land" ||
+          actor.action === "Happy" ||
+          actor.action === "Transfer";
         actor.step(Math.min(elapsed / 1000, 0.14), style, target);
         model.update();
+        // Give the native shape one display tick to include the next pose
+        // before drawing a leap. The same timer is cancelled on hide or loss.
+        if (report && spring && !still()) {
+          outline ??= silhouette(model.drawables, opaque);
+          report(outline(view, cssWidth, cssHeight, undefined, 2, true));
+          nextRegion = 0;
+          timer = requestAnimationFrame(present);
+          return;
+        }
         const pixels = painter?.render(view);
         if (report && (time >= nextRegion || still())) {
           outline ??= silhouette(model.drawables, opaque);
@@ -113,6 +126,16 @@ export function createStage(
         return;
       }
       if (!still()) wake();
+    }
+    function present() {
+      timer = 0;
+      try {
+        painter?.render(view);
+      } catch (error) {
+        events.failure(error);
+        return;
+      }
+      wake();
     }
     function visibility() {
       pause();

@@ -47,11 +47,17 @@ export function silhouette(
     h: number,
     software: ImageData | void,
     padding = 1,
+    sweep = false,
   ) => {
     const scale = Math.min(1, 420 / Math.max(w, h));
     const width = Math.ceil(w * scale),
       height = Math.ceil(h * scale);
     if (mask.length !== width * height) mask = new Uint8Array(width * height);
+    // Two adjacent poses can be visible while a native bounding shape
+    // crosses the compositor. Keep just their union, without filling holes.
+    if (sweep) {
+      for (let i = 0; i < mask.length; i++) mask[i] >>= 1;
+    } else mask.fill(0);
     if (software) {
       const sx = software.width / width,
         sy = software.height / height;
@@ -59,11 +65,10 @@ export function silhouette(
         const from = Math.floor((y + 0.5) * sy) * software.width;
         for (let x = 0; x < width; x++) {
           const pixel = from + Math.floor((x + 0.5) * sx);
-          mask[y * width + x] = software.data[pixel * 4 + 3] > 28 ? 1 : 0;
+          if (software.data[pixel * 4 + 3] > 28) mask[y * width + x] = 2;
         }
       }
     } else {
-      mask.fill(0);
       for (let i = 0; i < mesh.count; i++) {
         // Clipped parts (irises, mouth) only cover their visible mask source.
         if (mesh.opacities[i] < 0.1 || mesh.masks[i].length) continue;
@@ -77,7 +82,7 @@ export function silhouette(
           width,
           height,
           (index, u, v) => {
-            if (!mask[index] && covers(u, v)) mask[index] = 1;
+            if (mask[index] !== 2 && covers(u, v)) mask[index] = 2;
           },
         );
       }
