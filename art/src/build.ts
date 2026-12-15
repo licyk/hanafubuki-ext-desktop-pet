@@ -4,6 +4,12 @@ import { tail, legs, skirt } from "./paint/base";
 import { blouse, cardigan, bow, collar } from "./paint/cardigan";
 import { defs } from "./paint/ink";
 import { arm, shoulder, wave } from "./paint/arms";
+import { bob } from "./paint/bob";
+import { ears } from "./paint/ears";
+import { eyeLayers, brows } from "./paint/eyes";
+import { skinLayers, smile } from "./paint/face";
+import { fringe } from "./paint/fringe";
+import { flowers } from "./paint/flowers";
 build(
   {
     parameters,
@@ -13,11 +19,19 @@ build(
       ...legs,
       ...skirt,
       ...arm,
+      ...bob,
       ...blouse,
       ...cardigan,
       shoulder,
       ...collar,
       ...bow,
+      ...ears,
+      ...skinLayers,
+      ...eyeLayers,
+      ...smile,
+      ...fringe,
+      ...brows,
+      ...flowers,
       ...wave,
     ],
   },
