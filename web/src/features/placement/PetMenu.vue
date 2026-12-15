@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import type { Session } from "../../app/session";
 import { BaseSwitch } from "@hanafubuki/extension-sdk/ui";
-import { fieldLabel, windowOptions, type Place } from "../../shared/words";
+import {
+  fieldLabel,
+  windowOptions,
+  type Word,
+  type Place,
+} from "../../shared/words";
 import { actions, type Target } from "../pet/reactions";
 import Icon from "../../shared/Icon.vue";
 import Destinations from "./Destinations.vue";
-const { model } = defineProps<{ model: Session }>();
+const { model, warnings } = defineProps<{ model: Session; warnings: Word[] }>();
 const { t, lang, busy, prefs, placement } = model;
 defineEmits<{
   move: [place: Place];
@@ -44,6 +49,14 @@ defineEmits<{
           :disabled="busy"
           @update:model-value="model.change({ [key]: $event })"
         />
+      </div>
+      <div
+        v-for="warning in warnings"
+        :key="warning"
+        class="warning"
+        role="status"
+      >
+        {{ t(warning) }}
       </div>
       <div class="separator" />
     </template>
@@ -92,6 +105,11 @@ defineEmits<{
   padding-inline: var(--space-2);
   font: var(--type-caption);
   min-height: 27px;
+}
+.warning {
+  font: var(--type-caption);
+  color: var(--text-secondary);
+  padding-inline: var(--space-2);
 }
 .separator {
   height: 1px;

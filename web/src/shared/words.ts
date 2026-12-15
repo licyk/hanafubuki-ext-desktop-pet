@@ -46,6 +46,19 @@ const words = {
   live: ["Active", "活动中"],
   preview: ["Preview", "预览"],
   window: ["Desktop window", "桌面悬浮窗"],
+  topUnsupported: [
+    "This desktop controls window stacking.",
+    "当前桌面不支持调整置顶。",
+  ],
+  topFailed: ["Couldn’t change window stacking.", "未能切换置顶状态。"],
+  inputUnsupported: [
+    "Click-through is unavailable on this desktop.",
+    "当前桌面不支持透明区域穿透。",
+  ],
+  inputFailed: [
+    "Couldn’t apply the input area. Try toggling it again.",
+    "未能更新穿透区域，请重新切换。",
+  ],
   topHint: [
     "Keep Hana above ordinary windows when supported by your desktop.",
     "系统支持时，让小花保持在普通窗口上方。",

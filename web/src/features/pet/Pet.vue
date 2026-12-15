@@ -6,9 +6,12 @@ import Icon from "../../shared/Icon.vue";
 import type { Word, Place } from "../../shared/words";
 import type { Target } from "./reactions";
 import Actor from "./Actor.vue";
+import { useDesktop } from "../placement/useDesktop";
 import PetMenu from "../placement/PetMenu.vue";
 const { model } = defineProps<{ model: Session }>();
 const { placement, t, prefs, busy, problem } = model;
+const root = ref<HTMLElement>();
+const { tracking, warnings, outline } = useDesktop(model, root);
 const menu = ref(false),
   line = ref<Word>();
 const toggle = ref<HTMLButtonElement>();
@@ -46,17 +49,25 @@ async function pause() {
   dismiss();
   if (await model.toggle()) say(prefs.value.paused ? "rest" : "back");
 }
-const stopOverlayDrag = onOverlayDrag((held) => {
-  if (!held) actor.value?.land();
-});
 let dragging = false;
-function drop(event: PointerEvent) {
-  if (!dragging || event.buttons) return;
+const stopOverlayDrag = onOverlayDrag((held) => {
+  if (held) return;
+  if (placement.value === "floating") drop();
+  else actor.value?.land();
+});
+function drop(event?: PointerEvent) {
+  if (!dragging || event?.buttons) return;
   dragging = false;
   actor.value?.land();
 }
-async function drag(event: PointerEvent) {
-  if (event.button !== 0 || !event.isPrimary) return;
+// A native move consumes mouseup on WebKitGTK. The next press can arrive
+// as mousedown alone. A non-mouse press suppresses the compatibility mouse event.
+async function drag(event: MouseEvent) {
+  if (event.button !== 0) return;
+  if (event instanceof PointerEvent) {
+    if (event.pointerType === "mouse" || !event.isPrimary) return;
+    event.preventDefault();
+  }
   dragging = true;
   if (!(await model.drag())) dragging = false;
 }
@@ -82,6 +93,7 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <main
+    ref="root"
     class="home stack"
     :class="{ floating: placement === 'floating' }"
     :aria-label="t('title')"
@@ -92,6 +104,7 @@ onBeforeUnmount(() => {
         class="handle row panel"
         :title="t('drag')"
         @pointerdown="drag"
+        @mousedown="drag"
       >
         <Icon name="grip-vertical" />{{ t("title") }}
       </span>
@@ -121,13 +134,20 @@ onBeforeUnmount(() => {
     </header>
     <div class="well stack" @contextmenu.prevent="menu = !menu">
       <div class="stack well" :inert="menu || busy">
-        <Actor ref="actor" :model="model" @say="say" />
+        <Actor
+          ref="actor"
+          :model="model"
+          :tracking="tracking"
+          @outline="outline"
+          @say="say"
+        />
       </div>
       <div v-if="menu" class="outside" @pointerdown="dismiss" />
       <Transition name="popover-pop">
         <PetMenu
           v-if="menu"
           :model="model"
+          :warnings="warnings"
           @settings="settings"
           @toggle="pause"
           @react="react"

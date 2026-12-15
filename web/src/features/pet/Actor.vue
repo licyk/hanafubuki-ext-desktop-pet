@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { Rectangle } from "../../live2d/silhouette";
 import type { Session } from "../../app/session";
 import { textureImages } from "../../live2d/assets";
 import { createStage, type Stage } from "../../live2d/stage";
@@ -7,12 +8,20 @@ import { reactions, tap, type Target } from "./reactions";
 import type { Word } from "../../shared/words";
 import Icon from "../../shared/Icon.vue";
 
-const { model, preview = false } = defineProps<{
+const {
+  model,
+  preview = false,
+  tracking = false,
+} = defineProps<{
   model: Session;
   preview?: boolean;
+  tracking?: boolean;
 }>();
 const { layout, t, style } = model;
-const emit = defineEmits<{ say: [text: Word] }>();
+const emit = defineEmits<{
+  say: [text: Word];
+  outline: [rectangles: Rectangle[]];
+}>();
 const canvas = ref<HTMLCanvasElement>();
 const status = ref<"loading" | "lost" | "failed">("loading");
 const ready = ref(false);
@@ -27,12 +36,19 @@ function dispose() {
   resume?.();
   stage?.dispose();
   stage = undefined;
+  if (tracking) emit("outline", []);
 }
 function fail() {
   ready.value = false;
   status.value = "failed";
   dispose();
 }
+function track() {
+  stage?.track(
+    tracking ? (rectangles) => emit("outline", rectangles) : undefined,
+  );
+}
+watch(() => tracking, track);
 async function start() {
   try {
     const images = await textureImages();
@@ -54,6 +70,7 @@ async function start() {
       preview,
     );
     stage.resize(layout.value.dpr);
+    track();
     if (!preview) stage.play("Land");
     ready.value = true;
   } catch {
@@ -128,6 +145,7 @@ defineExpose({ react, leave, land });
       :aria-label="t(preview ? 'preview' : 'pet')"
       :tabindex="preview || !ready ? -1 : 0"
       @pointerdown="pointer.start"
+      @mousedown="pointer.mouse"
       @pointermove="move"
       @pointerleave="stage?.center()"
       @pointercancel="pointer.cancel"

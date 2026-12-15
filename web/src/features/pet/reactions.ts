@@ -18,12 +18,14 @@ export const actions = [
 ] as const;
 
 export function tap() {
-  let start: { id: number; x: number; y: number } | null = null;
+  let start: { id: number | null; x: number; y: number } | null = null;
+  const identity = (e: PointerEvent) =>
+    e.pointerType === "mouse" ? null : e.pointerId;
   let last = -Infinity;
   function move(e: PointerEvent) {
     if (
       start &&
-      start.id === e.pointerId &&
+      start.id === identity(e) &&
       Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6
     )
       start = null;
@@ -31,8 +33,13 @@ export function tap() {
   return {
     start(e: PointerEvent) {
       if (e.button !== 0 || !e.isPrimary) return;
-      start = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      start = { id: identity(e), x: e.clientX, y: e.clientY };
+      if (e.pointerType !== "mouse") e.preventDefault();
       (e.currentTarget as Element).setPointerCapture(e.pointerId);
+    },
+    // WebKitGTK may miss the first mouse pointerdown after an OS drag.
+    mouse(e: MouseEvent) {
+      if (e.button === 0) start = { id: null, x: e.clientX, y: e.clientY };
     },
     move,
     cancel() {
@@ -40,7 +47,7 @@ export function tap() {
     },
     end(e: PointerEvent) {
       move(e);
-      if (!start || start.id !== e.pointerId) return false;
+      if (!start || start.id !== identity(e)) return false;
       start = null;
       if (e.timeStamp - last < 300) return false;
       last = e.timeStamp;

@@ -1,3 +1,4 @@
+export { desktop } from "./desktop";
 import type { Rectangle } from "../src/live2d/silhouette";
 import { createStage } from "../src/live2d/stage";
 import { textureImages } from "../src/live2d/assets";

@@ -1,9 +1,14 @@
+import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { build } from "vite";
 
 const output = await build({
   configFile: false,
+  define: { "process.env.NODE_ENV": JSON.stringify("production") },
+  resolve: {
+    alias: { "@hanafubuki/extension-sdk/frame": resolve("tests/frame.ts") },
+  },
   assetsInclude: ["**/*.moc3"],
   build: {
     lib: {
@@ -22,9 +27,24 @@ const browser = await chromium.launch({
 });
 try {
   const page = await browser.newPage();
+  page.on("pageerror", (error) => {
+    throw error;
+  });
   await page.context().setOffline(true);
   await page.addScriptTag({ path: "../runtime/purismcore.js" });
   await page.addScriptTag({ content: chunk.code });
+  const desktop = await page.evaluate(() => window.rendererChecks.desktop());
+  assert.deepEqual(desktop, {
+    embedded: 0,
+    points: [true, true, false, false, true, false],
+    repeats: 0,
+    level: [false],
+    refused: [true, "topFailed"],
+    failed: [false, true, null, "topFailed", "inputFailed"],
+    resumed: true,
+    stopped: true,
+    unsupported: ["topUnsupported", "inputUnsupported"],
+  });
   for (const software of [false, true]) {
     const results = await page.evaluate(
       (software) =>
