@@ -142,3 +142,63 @@ test("suspended hair, ribbons and clothes swing then settle at different frame r
     release();
   }
 });
+
+test("peeking reverses a reach, holds it in the menu and keeps each grip during a reaction", () => {
+  const { model, release } = hana();
+  try {
+    const p = model.parameters;
+    const actor = animation(p, scene);
+    const read = (name: string) => p.values[p.ids.indexOf("Param" + name)];
+    const advance = (n: number) => {
+      for (let i = 0; i < n; i++) actor.step(1 / 30, style, aim);
+      model.update();
+      return read("Peek");
+    };
+    for (const [edge, angle] of [
+      ["left", 60],
+      ["right", -60],
+      ["top", 180],
+      ["bottom", 0],
+    ] as const) {
+      actor.place(edge);
+      expect(advance(1)).toBeLessThan(-0.6);
+      const held = advance(23);
+      expect(held).toBeCloseTo(-0.046);
+      expect(read("Perch")).toEqual(angle);
+      expect(read("Brace")).toEqual(1);
+      expect(read("Hang")).toBe(edge === "top" ? 1 : 0);
+      actor.peek.hover(true);
+      const reaching = advance(5);
+      expect(reaching).toBeGreaterThan(held);
+      actor.peek.hover(false);
+      expect(advance(8)).toEqual(reaching);
+      const retreat = advance(3);
+      expect(retreat).toBeLessThan(reaching);
+      actor.peek.hover(true);
+      expect(advance(2)).toEqual(reaching);
+      actor.peek.menu(true);
+      actor.peek.hover(false);
+      expect(advance(12)).toBe(reaching);
+      actor.peek.menu(false);
+      actor.play("Pat");
+      expect(advance(10)).toBeLessThan(reaching);
+      expect(read("EyeLOpen")).toBe(0);
+      expect(read("Perch")).toBe(angle);
+      actor.play("Twitch", true);
+      advance(4);
+      expect(read("EarR")).toBeGreaterThan(0.85);
+      actor.step(1 / 30, { ...style, paused: true }, aim);
+      expect(read("Perch")).toBe(angle);
+      expect(read("Brace")).toBe(1);
+      expect(read("Peek")).toBe(held);
+    }
+    actor.place(null);
+    actor.play("Land");
+    advance(1);
+    expect(read("Perch")).toBe(0);
+    expect(read("Brace")).toBe(0);
+    expect(read("Jump")).toBeGreaterThan(0.5);
+  } finally {
+    release();
+  }
+});

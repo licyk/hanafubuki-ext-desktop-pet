@@ -118,6 +118,24 @@ export async function exercise(software: boolean) {
     const result = [await check()];
     await check("small", 1.25);
     await check("large", 2);
+    for (const edge of ["left", "right", "top", "bottom"] as const) {
+      stage.place(edge);
+      for (const size of ["small", "normal", "large"] as const) {
+        const pose = await check(
+          size,
+          size === "small" ? 1.25 : size === "normal" ? 1 : 2,
+        );
+        if (
+          !["Head", "EarL", "EarR", "Hand"].every((part) =>
+            pose.targets.includes(part),
+          ) ||
+          pose.pixels < 6500
+        )
+          throw Error(JSON.stringify({ edge, size, ...pose }));
+      }
+    }
+    stage.place(null);
+    await check();
     const before = updates;
     await nextFrame();
     await nextFrame();

@@ -1,3 +1,4 @@
+import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
 import type { Model } from "./core";
 export type Size = "small" | "normal" | "large";
 export function projection(
@@ -5,6 +6,7 @@ export function projection(
   width: number,
   height: number,
   size: Size,
+  edge: WindowEdge | null = null,
 ) {
   const margin = size === "small" ? 0.72 : size === "large" ? 1.045 : 1;
   const pixelScale =
@@ -13,8 +15,16 @@ export function projection(
       height / (info.CanvasHeight + 124),
     ) * margin;
   const span = pixelScale * info.PixelsPerUnit;
-  const cx = width / 2,
-    cy = height - pixelScale * (info.CanvasHeight / 2 + 19);
+  // The rig's Perch warp holds the paws on the canvas origin.
+  const cx = edge === "left" ? 0 : edge === "right" ? width : width / 2;
+  const cy =
+    edge === "top"
+      ? 0
+      : edge === "bottom"
+        ? height
+        : edge
+          ? height / 2
+          : height - pixelScale * (info.CanvasHeight / 2 + 19);
   return {
     matrix: new Float32Array([
       (2 * span) / width,

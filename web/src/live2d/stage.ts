@@ -1,3 +1,5 @@
+import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import { eyeLine } from "./peek";
 import { openModel } from "./core";
 import { coverageMap, hitTest } from "./hit";
 import { silhouette, type Rectangle } from "./silhouette";
@@ -27,6 +29,8 @@ export function createStage(
   try {
     const { model } = live;
     const actor = animation(model.parameters, scene);
+    let edge: WindowEdge | null = null;
+    const aim = eyeLine(model.drawables);
     const opaque = preview ? [] : images.map(coverageMap);
     const hit = preview
       ? null
@@ -92,6 +96,7 @@ export function createStage(
           ? { ...prefs, paused: true, expression: reaction ?? prefs.expression }
           : prefs;
         const spring =
+          actor.peek.moving ||
           actor.action === "Land" ||
           actor.action === "Happy" ||
           actor.action === "Transfer";
@@ -148,6 +153,7 @@ export function createStage(
         canvas.width,
         canvas.height,
         prefs.size,
+        edge,
       );
       visibility();
     }
@@ -209,8 +215,28 @@ export function createStage(
     canvas.addEventListener("webglcontextrestored", restored);
     document.addEventListener("visibilitychange", visibility);
 
+    function local(x: number, y: number) {
+      const rect = canvas.getBoundingClientRect();
+      return view.unproject(
+        ((x - rect.left) * canvas.width) / rect.width,
+        ((y - rect.top) * canvas.height) / rect.height,
+      );
+    }
     return {
       resize,
+      place(value: WindowEdge | null) {
+        if (edge === value) return;
+        edge = value;
+        actor.place(edge);
+        outline = undefined;
+        target = { x: 0, y: 0 };
+        lastEvent = performance.now();
+        if (ready) reset();
+      },
+      menu(open: boolean) {
+        actor.peek.menu(open);
+        if (edge && !still()) lastEvent = performance.now();
+      },
       track(listener?: (rectangles: Rectangle[]) => void) {
         if (preview) return;
         report = listener;
@@ -243,15 +269,23 @@ export function createStage(
       },
       point(x: number, y: number) {
         if (!ready || !hit) return null;
-        const rect = canvas.getBoundingClientRect();
-        const [px, py] = view.unproject(
-          ((x - rect.left) * canvas.width) / rect.width,
-          ((y - rect.top) * canvas.height) / rect.height,
-        );
-        return hit(px, py);
+        return hit(...local(x, y));
       },
       look(x: number, y: number) {
-        if (still()) return;
+        if (still() || !ready) return;
+        if (edge) {
+          const point = local(x, y);
+          const near = !!hit?.(...point);
+          actor.peek.hover(near);
+          if (!near) {
+            target = { x: 0, y: 0 };
+            return;
+          }
+          lastEvent = performance.now();
+          if (actor.action === "Sleep") actor.play("Idle");
+          if (prefs.follow) target = aim(...point);
+          return;
+        }
         lastEvent = performance.now();
         if (actor.action === "Sleep") actor.play("Idle");
         if (!prefs.follow) return;
@@ -263,6 +297,7 @@ export function createStage(
         };
       },
       center() {
+        actor.peek.hover(false);
         target = { x: 0, y: 0 };
       },
       dispose() {

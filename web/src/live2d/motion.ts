@@ -1,5 +1,7 @@
+import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
 import type { Parameters } from "./core";
 import { physics } from "./physics";
+import { peeking } from "./peek";
 import type idle from "../../../model/motions/Idle.motion3.json";
 import type face from "../../../model/expressions/Normal.exp3.json";
 import type manifest from "../../../model/Hana.model3.json";
@@ -97,6 +99,7 @@ export function animation(p: Parameters, assets: Assets) {
       })),
     ]),
   );
+  const peek = peeking(clips);
   const chains = physics(p, assets.physics);
   const index = Object.fromEntries(p.ids.map((name, i) => [name.slice(5), i]));
   const gaze = { x: 0, y: 0 };
@@ -121,6 +124,7 @@ export function animation(p: Parameters, assets: Assets) {
     if (style.paused || style.reduced) {
       chains.reset();
       gaze.x = gaze.y = 0;
+      peek.step(0, true);
       expression(style.expression);
       return;
     }
@@ -128,12 +132,15 @@ export function animation(p: Parameters, assets: Assets) {
     idleTime += seconds;
     const idle = clips.Idle;
     idle.apply(idleTime);
+    const blink = v[index.EyeLOpen];
+    const flick = v[index.EarL];
+    peek.step(seconds, false);
+    if (v[index.Brace]) v[index.EarL] = Math.min(1, v[index.EarL] + flick);
     if (style.expression !== "Normal") {
-      const blink = v[index.EyeLOpen];
       expression(style.expression);
-      v[index.EyeLOpen] *= blink;
-      v[index.EyeROpen] *= blink;
     }
+    v[index.EyeLOpen] = Math.min(v[index.EyeLOpen], blink);
+    v[index.EyeROpen] = Math.min(v[index.EyeROpen], blink);
     const clip = active === "Twitch" && mirrored ? twitchR : clips[active];
     if (active !== "Idle") {
       if (clip.loop) clip.apply(elapsed);
@@ -164,6 +171,15 @@ export function animation(p: Parameters, assets: Assets) {
     chains.advance(seconds);
   }
   return {
+    peek,
+    place(edge: WindowEdge | null) {
+      peek.place(edge);
+      active = "Idle";
+      elapsed = 0;
+      previous = undefined;
+      chains.reset();
+      gaze.x = gaze.y = 0;
+    },
     play,
     step,
     get action() {
