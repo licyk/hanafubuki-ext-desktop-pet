@@ -59,8 +59,43 @@ function sequence(frames: number, tracks: Tracks, loop = false) {
   };
 }
 
+function perch(side: number, hanging = false) {
+  const tilt = side * -16;
+  return sequence(21, {
+    Perch: [0, hanging ? 180 : side * 60, 21, hanging ? 180 : side * 60],
+    Brace: [0, 1, 21, 1],
+    GripTurn: [0, side, 21, side],
+    Hang: [0, hanging ? 1 : 0, 21, hanging ? 1 : 0],
+    Peek: [0, -0.94, 6, -0.37, 12, 0.23, 17, -0.1, 21, -0.046],
+    Curl: [0, 0.82, 5, 1, 13, 0.11, 18, 0.61, 21, 0.45],
+    AngleZ: [0, tilt * 0.38, 10, tilt + 3, 16, tilt - 2, 21, tilt],
+    AngleX: [0, 0, 13, side * 12, 21, side * 7],
+    AngleY: [0, -8, 10, 9, 21, 3],
+    BodyAngleZ: [0, 0, 10, side * 6, 21, side * 3],
+    EarL: [0, -0.59, 8, 0.89, 15, -0.38, 21, 0.12],
+    EarR: [0, -0.6, 10, 0.87, 16, -0.3, 21, 0.11],
+    EyeLOpen: [0, 0.1, 6, 0.56, 11, 1, 21, 1],
+    EyeROpen: [0, 0.1, 6, 0.56, 11, 1, 21, 1],
+    BrowLY: [0, 0, 9, 0.92, 21, 0.18],
+    BrowRY: [0, 0, 9, 0.87, 21, 0.18],
+    MouthOpenY: [0, 0, 12, 0.72, 21, 0.24],
+  });
+}
+
 // Consecutive pairs are a frame index and parameter value.
 export const scenes = {
+  PeekLeft: perch(1),
+  PeekRight: perch(-1),
+  PeekTop: perch(0, true),
+  PeekBottom: perch(0),
+  PeekCloser: sequence(13, {
+    Peek: [0, -0.046, 9, 1, 13, 0.9],
+    Curl: [0, 0.45, 5, 0.86, 13, 0.15],
+    AngleY: [0, 3, 8, 11, 13, 6],
+    EarL: [0, 0.12, 5, 0.65, 13, 0.27],
+    EarR: [0, 0.11, 6, 0.52, 13, 0.08],
+    MouthOpenY: [0, 0.24, 8, 0.81, 13, 0.67],
+  }),
   Idle: sequence(
     210,
     {

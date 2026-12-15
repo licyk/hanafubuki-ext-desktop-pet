@@ -6,11 +6,13 @@
 | --- | --- |
 | `Hana.psd` | Transparent layered character art |
 | `Hana.cmo3` | Editable model with drawable meshes and parameter keys |
-| `Hana.can3` | Animation project with eight scenes linked to the adjacent model |
+| `Hana.can3` | Animation project with thirteen scenes linked to the adjacent model |
 | `../model/` | Runtime MOC3, textures, model index, parameter names, motions, expressions and physics |
 | `tools/` | PSD and project export, rig and compiler integration |
 
 Keep the three source files together. Changes made in an editor are independent of the generator. Back up those changes before rebuilding because the exporter replaces the project files. GUIDs may change across compilations.
+
+The four Peek scenes turn the rig about the center of the drawing at (512, 768). This pivot rests on the desktop edge. The Hold deformer keeps the paws there while the Pull deformer lifts the torso. The top pose also turns the loose locks and ribbon ends about their roots. Scrub PeekCloser over a held pose to adjust the second reach. The renderer uses the same parameter curves in both directions.
 
 ## Rebuild from source
 

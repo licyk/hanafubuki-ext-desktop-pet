@@ -31,6 +31,19 @@ control("MouthOpenY", "Mouth height", 0, 0.68);
 control("MouthForm", "Mouth corners");
 control("Cheek", "Blush", 0, 0);
 control("Spark", "Starry eyes", 0, 0);
+parameters.push({
+  id: "ParamPerch",
+  name: "Edge orientation",
+  min: -60,
+  default: 0,
+  max: 180,
+  keys: [-60, 0, 60, 120, 180],
+});
+control("Brace", "Forearms against the edge", 0, 0);
+control("GripTurn", "Wrist rotation");
+control("Peek", "Peek past the paws");
+control("Hang", "Inverted gravity", 0, 0);
+control("Curl", "Fingertip pressure", 0, 0);
 export { parameters };
 
 export const clamp = (v: number) => Math.min(1, Math.max(0, v));
@@ -63,9 +76,62 @@ export function sway(
   };
 }
 
+/** Hang the distal locks from their own roots when the cat is upside down. */
+export function hanging(
+  binding: Binding,
+  cx: number,
+  cy: number,
+  degrees: number,
+): Binding {
+  return {
+    axes: [...binding.axes, "ParamHang"],
+    at(x, y, swing, hanging) {
+      const moved = binding.at!(x, y, swing);
+      return rotate(...moved, cx, cy, degrees * hanging);
+    },
+  };
+}
+
 export const zones: Zone[] = [
   {
+    id: "Perch",
+    box: [0, 0, 1024, 1536],
+    grid: [4, 6],
+    ...hinge("ParamPerch", 512, 768, 1),
+  },
+  {
+    id: "Pull",
+    parent: "Perch",
+    box: [0, 0, 1024, 1536],
+    grid: [6, 9],
+    axes: ["ParamGripTurn", "ParamPeek"],
+    at: (x, y, side, amount) => {
+      const reach = amount * (amount < 0 ? 416 : 133);
+      const weight = 1 - 0.65 * clamp((y - 746) / 722);
+      return [
+        x + side * weight * (92 + reach * 0.5),
+        y + 10 * Math.abs(side) - reach * weight * (1 - Math.abs(side) * 0.134),
+      ];
+    },
+  },
+  {
+    id: "Hold",
+    parent: "Perch",
+    box: [158, 556, 708, 349],
+    grid: [9, 5],
+    axes: ["ParamGripTurn", "ParamCurl"],
+    at: (x, y, side, curl) =>
+      rotate(
+        x + Math.sign(512 - x) * 12 * curl,
+        y + 13 * curl,
+        512,
+        768,
+        side * 30,
+      ),
+  },
+  {
     id: "Spring",
+    parent: "Pull",
     box: [0, 0, 1024, 1536],
     grid: [5, 8],
     axes: ["ParamJump"],

@@ -1,4 +1,4 @@
-import { sway, hinge } from "../rigging/body";
+import { sway, hanging, hinge } from "../rigging/body";
 import type { Art } from "../rigging/mesh";
 import { ellipse, fill, flip, group, ink, light, line, path } from "./ink";
 
@@ -149,44 +149,44 @@ export const fringe: Art[] = [
     ...hair,
     id: "WispL",
     svg: wisp,
-    binding: sway("ParamHairSide", 360, 263, 54),
+    binding: hanging(sway("ParamHairSide", 360, 263, 54), 250, 427, 91),
   },
   {
     ...hair,
     id: "WispR",
     svg: group("translate(2 -55)", flip(wisp, 519)),
-    binding: sway("ParamHairSide", 350, 238, 53),
+    binding: hanging(sway("ParamHairSide", 350, 238, 53), 788, 393, -91),
   },
   {
     ...hair,
     id: "SideL",
     svg: side,
-    binding: sway("ParamHairSide", 275, 384, 33),
+    binding: hanging(sway("ParamHairSide", 275, 384, 33), 274, 333, 15),
   },
   {
     ...hair,
     id: "SideR",
     svg: flip(side, 522),
-    binding: sway("ParamHairSide", 275, 384, 37),
+    binding: hanging(sway("ParamHairSide", 275, 384, 37), 780, 333, -15),
   },
   { ...hair, id: "Crown", svg: crown },
   {
     ...hair,
     id: "BangsL",
     svg: left,
-    binding: sway("ParamHairFront", 237, 277, 22),
+    binding: hanging(sway("ParamHairFront", 237, 277, 22), 340, 237, 10),
   },
   {
     ...hair,
     id: "BangsR",
     svg: right,
-    binding: sway("ParamHairFront", 227, 293, 19),
+    binding: hanging(sway("ParamHairFront", 227, 293, 19), 657, 242, -10),
   },
   {
     ...hair,
     id: "Bangs",
     svg: core,
-    binding: sway("ParamHairFront", 240, 307, 27),
+    binding: hanging(sway("ParamHairFront", 240, 307, 27), 509, 284, 9),
   },
   {
     ...hair,
@@ -198,6 +198,6 @@ export const fringe: Art[] = [
     ...hair,
     id: "Cowlick",
     svg: cowlick,
-    binding: hinge("ParamHairFront", 528, 160, 12),
+    binding: hanging(hinge("ParamHairFront", 528, 160, 12), 528, 166, 18),
   },
 ];

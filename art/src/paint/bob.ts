@@ -1,5 +1,5 @@
 import type { Art } from "../rigging/mesh";
-import { sway } from "../rigging/body";
+import { sway, hanging } from "../rigging/body";
 import { fill, flip, group, ink, light, line, path } from "./ink";
 
 const parent = "Turn";
@@ -46,12 +46,12 @@ export const bob: Art[] = [
     ...section,
     id: "TressL",
     svg: lock,
-    binding: sway("ParamHairSide", 423, 328, 44),
+    binding: hanging(sway("ParamHairSide", 423, 328, 44), 231, 495, 127),
   },
   {
     ...section,
     id: "TressR",
     svg: group("translate(-8 13)", flip(lock, 503)),
-    binding: sway("ParamHairSide", 423, 328, 49),
+    binding: hanging(sway("ParamHairSide", 423, 328, 49), 781, 504, -127),
   },
 ];

@@ -1,4 +1,4 @@
-import { sway, hinge } from "../rigging/body";
+import { sway, hanging, hinge } from "../rigging/body";
 import type { Art } from "../rigging/mesh";
 import { ellipse, fill, line, path, rosette } from "./ink";
 
@@ -49,7 +49,7 @@ export const flowers: Art[] = [
     ...section,
     id: "RibbonFar",
     svg: far,
-    binding: sway("ParamRibbon", 402, 296, 57),
+    binding: hanging(sway("ParamRibbon", 402, 296, 57), 790, 402, -139),
   },
   {
     ...section,
@@ -61,7 +61,7 @@ export const flowers: Art[] = [
     ...section,
     id: "RibbonNear",
     svg: near,
-    binding: sway("ParamRibbon", 405, 235, 51),
+    binding: hanging(sway("ParamRibbon", 405, 235, 51), 781, 401, -152),
   },
   { ...section, id: "RibbonFold", svg: bow },
   {

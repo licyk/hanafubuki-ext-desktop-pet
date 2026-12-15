@@ -14,8 +14,8 @@ const motions = Object.fromEntries(
     [
       {
         File: save("motions/" + name + ".motion3.json", scene),
-        FadeInTime: name === "Land" ? 0 : 0.14,
-        FadeOutTime: name === "Transfer" ? 0 : 0.19,
+        FadeInTime: name === "Land" || name.startsWith("Peek") ? 0 : 0.14,
+        FadeOutTime: name === "Transfer" || name.startsWith("Peek") ? 0 : 0.19,
       },
     ],
   ]),
@@ -190,6 +190,10 @@ const hit = {
   TressL: "Head",
   TressR: "Head",
   Cowlick: "Head",
+  PawL: "Hand",
+  PawR: "Hand",
+  MittenL: "Hand",
+  MittenR: "Hand",
   HandL: "Hand",
   CuffL: "Hand",
   Tail: "Tail",

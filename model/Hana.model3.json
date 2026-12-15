@@ -27,6 +27,41 @@
       }
     ],
     "Motions": {
+      "PeekLeft": [
+        {
+          "File": "motions/PeekLeft.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ],
+      "PeekRight": [
+        {
+          "File": "motions/PeekRight.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ],
+      "PeekTop": [
+        {
+          "File": "motions/PeekTop.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ],
+      "PeekBottom": [
+        {
+          "File": "motions/PeekBottom.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ],
+      "PeekCloser": [
+        {
+          "File": "motions/PeekCloser.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0
+        }
+      ],
       "Idle": [
         {
           "File": "motions/Idle.motion3.json",
@@ -174,6 +209,22 @@
     {
       "Id": "Cowlick",
       "Name": "Head"
+    },
+    {
+      "Id": "PawL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "PawR",
+      "Name": "Hand"
+    },
+    {
+      "Id": "MittenL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "MittenR",
+      "Name": "Hand"
     },
     {
       "Id": "HandL",

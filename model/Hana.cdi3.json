@@ -135,6 +135,36 @@
       "Id": "ParamSpark",
       "GroupId": "",
       "Name": "Starry eyes"
+    },
+    {
+      "Id": "ParamPerch",
+      "GroupId": "",
+      "Name": "Edge orientation"
+    },
+    {
+      "Id": "ParamBrace",
+      "GroupId": "",
+      "Name": "Forearms against the edge"
+    },
+    {
+      "Id": "ParamGripTurn",
+      "GroupId": "",
+      "Name": "Wrist rotation"
+    },
+    {
+      "Id": "ParamPeek",
+      "GroupId": "",
+      "Name": "Peek past the paws"
+    },
+    {
+      "Id": "ParamHang",
+      "GroupId": "",
+      "Name": "Inverted gravity"
+    },
+    {
+      "Id": "ParamCurl",
+      "GroupId": "",
+      "Name": "Fingertip pressure"
     }
   ],
   "ParameterGroups": [],
@@ -214,6 +244,10 @@
     {
       "Id": "PartWave",
       "Name": "Wave"
+    },
+    {
+      "Id": "PartHold",
+      "Name": "Hold"
     }
   ]
 }

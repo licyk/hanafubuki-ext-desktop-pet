@@ -7,6 +7,7 @@ export type Param = {
   min: number;
   default: number;
   max: number;
+  keys?: number[];
 };
 export type Binding = {
   axes: string[];
@@ -93,7 +94,7 @@ function keyforms(
   const axes = (binding?.axes ?? []).map((id) => {
     const p = rig.parameters.find((p) => p.id === id);
     if (!p) throw Error("No parameter " + id);
-    return { id, keys: [...new Set([p.min, p.default, p.max])] };
+    return { id, keys: p.keys ?? [...new Set([p.min, p.default, p.max])] };
   });
   const count = binding
     ? axes.reduce((product, axis) => product * axis.keys.length, 1)

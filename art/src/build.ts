@@ -9,20 +9,21 @@ import { ears } from "./paint/ears";
 import { eyeLayers, brows } from "./paint/eyes";
 import { skinLayers, smile } from "./paint/face";
 import { fringe } from "./paint/fringe";
+import { paws, whenStanding } from "./paint/paws";
 import { flowers } from "./paint/flowers";
 build(
   {
     parameters,
     zones,
     layers: [
-      tail,
+      whenStanding(tail),
       ...legs,
       ...skirt,
-      ...arm,
+      ...arm.map(whenStanding),
       ...bob,
       ...blouse,
       ...cardigan,
-      shoulder,
+      whenStanding(shoulder),
       ...collar,
       ...bow,
       ...ears,
@@ -32,7 +33,8 @@ build(
       ...fringe,
       ...brows,
       ...flowers,
-      ...wave,
+      ...wave.map(whenStanding),
+      ...paws,
     ],
   },
   defs,
