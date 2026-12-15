@@ -112,7 +112,7 @@ export function session() {
     change,
     toggle,
     place,
-    reset: () => perform(() => frame.resetOverlay("pet")),
+    reset: () => place("main", () => frame.resetOverlay("pet")),
     settings: () =>
       perform(() =>
         frame.openSettings("extension:io.github.licyk.desktop-pet:preferences"),

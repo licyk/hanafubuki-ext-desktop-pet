@@ -31,7 +31,7 @@ const words = {
   floating: ["Float on desktop", "悬浮到桌面"],
   choose: ["Show Hana in", "显示位置"],
   reset: ["Reset position", "重置位置"],
-  resetDone: ["Position reset", "已重置位置"],
+  resetDone: ["Back home", "已回主界面"],
   pause: ["Pause", "暂停动作"],
   resume: ["Resume", "恢复动作"],
   settings: ["Pet settings", "桌宠设置"],
@@ -87,8 +87,8 @@ const words = {
     "系统已开启减少动态效果。",
   ],
   placeHint: [
-    "Use the grip above Hana to move her. Closing a destination brings her home.",
-    "拖动小花上方的手柄调整位置。关闭目标窗口后，小花会回到主界面。",
+    "Use the grip above Hana to move her. Reset position brings her home and clears saved positions.",
+    "拖动小花上方的手柄调整位置。重置位置会让小花回到主界面，并清除各处记住的位置。",
   ],
   how: [
     "Tap Hana’s head, ears, hand or tail. Use Enter to pet her.",
