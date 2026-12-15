@@ -4,6 +4,7 @@ import {
   defaults,
   translate,
   type Word,
+  type Appearance,
   type Preferences,
   type Place,
 } from "../shared/words";
@@ -18,10 +19,25 @@ export function session() {
     busy = ref(false);
   const media = matchMedia("(prefers-reduced-motion: reduce)");
   const system = ref(media.matches);
-  const style = computed(() => ({
-    ...prefs.value,
-    reduced: prefs.value.reduced || system.value,
-  }));
+  const style = computed<Appearance>((previous) => {
+    const { size, expression, follow, doze, paused, reduced } = prefs.value;
+    const next = {
+      size,
+      expression,
+      follow,
+      doze,
+      paused,
+      reduced: reduced || system.value,
+    };
+    if (
+      previous &&
+      (Object.keys(next) as (keyof Appearance)[]).every(
+        (key) => next[key] === previous[key],
+      )
+    )
+      return previous;
+    return next;
+  });
   const problem = ref<Word>();
   const placement = computed<Place>(() =>
     layout.value?.host === "window"

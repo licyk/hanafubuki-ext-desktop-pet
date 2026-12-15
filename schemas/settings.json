@@ -156,5 +156,29 @@
       }
     },
     "default": false
+  },
+  {
+    "key": "alwaysOnTop",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Always on top",
+        "zh": "始终置顶"
+      }
+    },
+    "default": true
+  },
+  {
+    "key": "clickThrough",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Click through clear areas",
+        "zh": "透明区域鼠标穿透"
+      }
+    },
+    "default": true
   }
 ]

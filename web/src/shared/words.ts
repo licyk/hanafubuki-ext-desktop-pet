@@ -2,11 +2,13 @@ import fields from "../../../schemas/settings.json";
 import type { Style } from "../live2d/motion";
 import type { Size } from "../live2d/projection";
 
-export type Preferences = Style & {
-  doze: boolean;
-  bubbles: boolean;
-  size: Size;
-};
+export type Appearance = Style & { doze: boolean; size: Size };
+export const windowOptions = ["alwaysOnTop", "clickThrough"] as const;
+export type WindowOption = (typeof windowOptions)[number];
+export type Preferences = Appearance & { bubbles: boolean } & Record<
+    WindowOption,
+    boolean
+  >;
 export const defaults = Object.fromEntries(
   fields.map((field) => [field.key, field.default]),
 ) as Preferences;
@@ -43,6 +45,15 @@ const words = {
   gentle: ["Reduced motion", "已减少动态效果"],
   live: ["Active", "活动中"],
   preview: ["Preview", "预览"],
+  window: ["Desktop window", "桌面悬浮窗"],
+  topHint: [
+    "Keep Hana above ordinary windows when supported by your desktop.",
+    "系统支持时，让小花保持在普通窗口上方。",
+  ],
+  passHint: [
+    "On supported desktops, click or scroll through the gaps around Hana.",
+    "系统支持时，可以透过小花身边的空隙点击或滚动后方窗口。",
+  ],
   appearance: ["Appearance", "外观"],
   behavior: ["Interaction", "互动"],
   motion: ["Motion", "动作"],

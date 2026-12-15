@@ -9,7 +9,7 @@ import {
   StatusBadge,
 } from "@hanafubuki/extension-sdk/ui";
 import type { Session } from "../../app/session";
-import { fieldLabel, type Word } from "../../shared/words";
+import { fieldLabel, windowOptions, type Word } from "../../shared/words";
 import Destinations from "../placement/Destinations.vue";
 import Actor from "../pet/Actor.vue";
 import Icon from "../../shared/Icon.vue";
@@ -71,6 +71,21 @@ onScopeDispose(() => window.clearTimeout(timer));
           </div>
           <p class="caption">{{ t("placeHint") }}</p>
         </section>
+        <SettingsGroup :title="t('window')">
+          <SettingsRow
+            v-for="key in windowOptions"
+            :key="key"
+            :title="fieldLabel(key, lang).title"
+            :description="t(key === 'alwaysOnTop' ? 'topHint' : 'passHint')"
+          >
+            <SettingsSwitch
+              :aria-label="fieldLabel(key, lang).title"
+              :model-value="prefs[key]"
+              :disabled="busy"
+              @update:model-value="model.change({ [key]: $event })"
+            />
+          </SettingsRow>
+        </SettingsGroup>
         <SettingsGroup :title="t('appearance')">
           <SettingsRow
             v-for="k in fields"

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { Session } from "../../app/session";
-import type { Place } from "../../shared/words";
+import { BaseSwitch } from "@hanafubuki/extension-sdk/ui";
+import { fieldLabel, windowOptions, type Place } from "../../shared/words";
 import { actions, type Target } from "../pet/reactions";
 import Icon from "../../shared/Icon.vue";
 import Destinations from "./Destinations.vue";
 const { model } = defineProps<{ model: Session }>();
-const { t, busy, prefs, placement } = model;
+const { t, lang, busy, prefs, placement } = model;
 defineEmits<{
   move: [place: Place];
   react: [part: Target];
@@ -34,6 +35,18 @@ defineEmits<{
       @move="$emit('move', $event)"
     />
     <div class="separator" />
+    <template v-if="placement === 'floating'">
+      <div v-for="key in windowOptions" :key="key" class="row between option">
+        <span>{{ fieldLabel(key, lang).title }}</span>
+        <BaseSwitch
+          :aria-label="fieldLabel(key, lang).title"
+          :model-value="prefs[key]"
+          :disabled="busy"
+          @update:model-value="model.change({ [key]: $event })"
+        />
+      </div>
+      <div class="separator" />
+    </template>
     <button
       class="btn btn-sm btn-subtle"
       :disabled="busy"
@@ -64,6 +77,14 @@ defineEmits<{
   max-height: calc(100% - var(--space-3));
   width: min(190px, calc(100% - var(--space-4)));
   overflow: auto;
+}
+.floating .menu {
+  width: calc(100% - var(--space-4));
+}
+.option {
+  padding-inline: var(--space-2);
+  min-height: 27px;
+  font: var(--type-caption);
 }
 .menu :deep(.btn:not(.btn-icon)) {
   justify-content: flex-start;

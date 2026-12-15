@@ -6,7 +6,7 @@ import { renderer, webgl } from "./renderer";
 import { software } from "./software";
 import { bytes, scene } from "./assets";
 import { animation, type Action, type Direction, type Face } from "./motion";
-import type { Preferences } from "../shared/words";
+import type { Appearance } from "../shared/words";
 
 export interface StageEvents {
   lost: () => void;
@@ -18,7 +18,7 @@ export type Stage = ReturnType<typeof createStage>;
 export function createStage(
   canvas: HTMLCanvasElement,
   images: HTMLImageElement[],
-  prefs: Preferences,
+  prefs: Appearance,
   events: StageEvents,
   preview = false,
 ) {
@@ -195,7 +195,7 @@ export function createStage(
         if (listener) wake();
         else outline = undefined;
       },
-      change(value: Preferences) {
+      change(value: Appearance) {
         const wasStill = still();
         prefs = value;
         reaction = undefined;
