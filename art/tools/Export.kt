@@ -204,6 +204,7 @@ fun main(args: Array<String>) {
         input.resolve(file).copyTo(destination.resolve(file), overwrite = true)
     }
     input.resolve("Hana.cmo3").writeBytes(source)
+    input.resolve("Hana.can3").writeBytes(animator(puppet, destination))
     destination.resolve("Hana.moc3").writeBytes(bytes)
     println(
         "Hana: " +

@@ -1,0 +1,219 @@
+{
+  "Version": 3,
+  "Parameters": [
+    {
+      "Id": "ParamAngleX",
+      "GroupId": "",
+      "Name": "Head yaw"
+    },
+    {
+      "Id": "ParamAngleY",
+      "GroupId": "",
+      "Name": "Head pitch"
+    },
+    {
+      "Id": "ParamAngleZ",
+      "GroupId": "",
+      "Name": "Head roll"
+    },
+    {
+      "Id": "ParamBodyAngleZ",
+      "GroupId": "",
+      "Name": "Balance"
+    },
+    {
+      "Id": "ParamBreath",
+      "GroupId": "",
+      "Name": "Breathing"
+    },
+    {
+      "Id": "ParamJump",
+      "GroupId": "",
+      "Name": "Spring & settle"
+    },
+    {
+      "Id": "ParamPat",
+      "GroupId": "",
+      "Name": "Lean into a pat"
+    },
+    {
+      "Id": "ParamWave",
+      "GroupId": "",
+      "Name": "Greeting"
+    },
+    {
+      "Id": "ParamArm",
+      "GroupId": "",
+      "Name": "Reach"
+    },
+    {
+      "Id": "ParamTail",
+      "GroupId": "",
+      "Name": "Tail curl"
+    },
+    {
+      "Id": "ParamSkirt",
+      "GroupId": "",
+      "Name": "Pleats"
+    },
+    {
+      "Id": "ParamBow",
+      "GroupId": "",
+      "Name": "Uniform bow"
+    },
+    {
+      "Id": "ParamEarL",
+      "GroupId": "",
+      "Name": "Left ear"
+    },
+    {
+      "Id": "ParamEarR",
+      "GroupId": "",
+      "Name": "Right ear"
+    },
+    {
+      "Id": "ParamHairFront",
+      "GroupId": "",
+      "Name": "Fringe"
+    },
+    {
+      "Id": "ParamHairSide",
+      "GroupId": "",
+      "Name": "Side locks"
+    },
+    {
+      "Id": "ParamRibbon",
+      "GroupId": "",
+      "Name": "Hair ribbon"
+    },
+    {
+      "Id": "ParamEyeLOpen",
+      "GroupId": "",
+      "Name": "Left eyelid"
+    },
+    {
+      "Id": "ParamEyeROpen",
+      "GroupId": "",
+      "Name": "Right eyelid"
+    },
+    {
+      "Id": "ParamEyeBallX",
+      "GroupId": "",
+      "Name": "Gaze X"
+    },
+    {
+      "Id": "ParamEyeBallY",
+      "GroupId": "",
+      "Name": "Gaze Y"
+    },
+    {
+      "Id": "ParamBrowLY",
+      "GroupId": "",
+      "Name": "Left eyebrow"
+    },
+    {
+      "Id": "ParamBrowRY",
+      "GroupId": "",
+      "Name": "Right eyebrow"
+    },
+    {
+      "Id": "ParamMouthOpenY",
+      "GroupId": "",
+      "Name": "Mouth height"
+    },
+    {
+      "Id": "ParamMouthForm",
+      "GroupId": "",
+      "Name": "Mouth corners"
+    },
+    {
+      "Id": "ParamCheek",
+      "GroupId": "",
+      "Name": "Blush"
+    },
+    {
+      "Id": "ParamSpark",
+      "GroupId": "",
+      "Name": "Starry eyes"
+    }
+  ],
+  "ParameterGroups": [],
+  "Parts": [
+    {
+      "Id": "PartTail",
+      "Name": "Tail"
+    },
+    {
+      "Id": "PartLegs",
+      "Name": "Legs"
+    },
+    {
+      "Id": "PartUniform",
+      "Name": "Uniform"
+    },
+    {
+      "Id": "PartArm",
+      "Name": "Arm"
+    },
+    {
+      "Id": "PartHairBack",
+      "Name": "HairBack"
+    },
+    {
+      "Id": "PartBody",
+      "Name": "Body"
+    },
+    {
+      "Id": "PartCardigan",
+      "Name": "Cardigan"
+    },
+    {
+      "Id": "PartShoulder",
+      "Name": "Shoulder"
+    },
+    {
+      "Id": "PartSailor",
+      "Name": "Sailor"
+    },
+    {
+      "Id": "PartBow",
+      "Name": "Bow"
+    },
+    {
+      "Id": "PartEars",
+      "Name": "Ears"
+    },
+    {
+      "Id": "PartFace",
+      "Name": "Face"
+    },
+    {
+      "Id": "PartEyeL",
+      "Name": "EyeL"
+    },
+    {
+      "Id": "PartEyeR",
+      "Name": "EyeR"
+    },
+    {
+      "Id": "PartMouth",
+      "Name": "Mouth"
+    },
+    {
+      "Id": "PartFringe",
+      "Name": "Fringe"
+    },
+    {
+      "Id": "PartBrows",
+      "Name": "Brows"
+    },
+    {
+      "Id": "PartSakura",
+      "Name": "Sakura"
+    },
+    {
+      "Id": "PartWave",
+      "Name": "Wave"
+    }
+  ]
+}

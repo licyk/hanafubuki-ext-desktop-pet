@@ -1,0 +1,239 @@
+{
+  "Version": 3,
+  "FileReferences": {
+    "Moc": "Hana.moc3",
+    "Textures": [
+      "texture_0.png",
+      "texture_1.png"
+    ],
+    "Physics": "Hana.physics3.json",
+    "DisplayInfo": "Hana.cdi3.json",
+    "Expressions": [
+      {
+        "Name": "Normal",
+        "File": "expressions/Normal.exp3.json"
+      },
+      {
+        "Name": "Smile",
+        "File": "expressions/Smile.exp3.json"
+      },
+      {
+        "Name": "Surprise",
+        "File": "expressions/Surprise.exp3.json"
+      },
+      {
+        "Name": "Sleep",
+        "File": "expressions/Sleep.exp3.json"
+      }
+    ],
+    "Motions": {
+      "Idle": [
+        {
+          "File": "motions/Idle.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Greeting": [
+        {
+          "File": "motions/Greeting.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Pat": [
+        {
+          "File": "motions/Pat.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Twitch": [
+        {
+          "File": "motions/Twitch.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Happy": [
+        {
+          "File": "motions/Happy.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Sleep": [
+        {
+          "File": "motions/Sleep.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0.19
+        }
+      ],
+      "Transfer": [
+        {
+          "File": "motions/Transfer.motion3.json",
+          "FadeInTime": 0.14,
+          "FadeOutTime": 0
+        }
+      ],
+      "Land": [
+        {
+          "File": "motions/Land.motion3.json",
+          "FadeInTime": 0,
+          "FadeOutTime": 0.19
+        }
+      ]
+    }
+  },
+  "Groups": [
+    {
+      "Target": "Parameter",
+      "Name": "EyeBlink",
+      "Ids": [
+        "ParamEyeLOpen",
+        "ParamEyeROpen"
+      ]
+    },
+    {
+      "Target": "Parameter",
+      "Name": "LipSync",
+      "Ids": [
+        "ParamMouthOpenY"
+      ]
+    }
+  ],
+  "HitAreas": [
+    {
+      "Id": "EarL",
+      "Name": "EarL"
+    },
+    {
+      "Id": "EarR",
+      "Name": "EarR"
+    },
+    {
+      "Id": "EarTuftL",
+      "Name": "EarL"
+    },
+    {
+      "Id": "EarTuftR",
+      "Name": "EarR"
+    },
+    {
+      "Id": "SakuraPin",
+      "Name": "Head"
+    },
+    {
+      "Id": "SakuraClip",
+      "Name": "Head"
+    },
+    {
+      "Id": "Face",
+      "Name": "Head"
+    },
+    {
+      "Id": "Bangs",
+      "Name": "Head"
+    },
+    {
+      "Id": "BangsL",
+      "Name": "Head"
+    },
+    {
+      "Id": "BangsR",
+      "Name": "Head"
+    },
+    {
+      "Id": "Sweep",
+      "Name": "Head"
+    },
+    {
+      "Id": "Crown",
+      "Name": "Head"
+    },
+    {
+      "Id": "SideL",
+      "Name": "Head"
+    },
+    {
+      "Id": "SideR",
+      "Name": "Head"
+    },
+    {
+      "Id": "BobBack",
+      "Name": "Head"
+    },
+    {
+      "Id": "TressL",
+      "Name": "Head"
+    },
+    {
+      "Id": "TressR",
+      "Name": "Head"
+    },
+    {
+      "Id": "Cowlick",
+      "Name": "Head"
+    },
+    {
+      "Id": "HandL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "CuffL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "Tail",
+      "Name": "Tail"
+    },
+    {
+      "Id": "SailorBowL",
+      "Name": "Body"
+    },
+    {
+      "Id": "SailorBowR",
+      "Name": "Body"
+    },
+    {
+      "Id": "CardiganL",
+      "Name": "Body"
+    },
+    {
+      "Id": "CardiganR",
+      "Name": "Body"
+    },
+    {
+      "Id": "Blouse",
+      "Name": "Body"
+    },
+    {
+      "Id": "SleeveR",
+      "Name": "Body"
+    },
+    {
+      "Id": "SleeveL",
+      "Name": "Body"
+    },
+    {
+      "Id": "Underskirt",
+      "Name": "Body"
+    },
+    {
+      "Id": "StockingR",
+      "Name": "Body"
+    },
+    {
+      "Id": "StockingL",
+      "Name": "Body"
+    },
+    {
+      "Id": "MaryJaneR",
+      "Name": "Body"
+    },
+    {
+      "Id": "MaryJaneL",
+      "Name": "Body"
+    }
+  ]
+}
