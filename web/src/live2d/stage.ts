@@ -1,5 +1,6 @@
 import { openModel } from "./core";
-import { hitTest } from "./hit";
+import { coverageMap, hitTest } from "./hit";
+import { silhouette, type Rectangle } from "./silhouette";
 import { projection, type Projection } from "./projection";
 import { renderer, webgl } from "./renderer";
 import { software } from "./software";
@@ -26,9 +27,15 @@ export function createStage(
   try {
     const { model } = live;
     const actor = animation(model.parameters, scene);
+    const opaque = preview ? [] : images.map(coverageMap);
     const hit = preview
       ? null
-      : hitTest(model.drawables, scene.hitAreas, images);
+      : hitTest(model.drawables, scene.hitAreas, opaque);
+    let outline: ReturnType<typeof silhouette> | undefined;
+    let report: ((rectangles: Rectangle[]) => void) | undefined;
+    let cssWidth = 0,
+      cssHeight = 0,
+      nextRegion = 0;
     const gl = webgl(canvas);
     model.update();
     const draw = () =>
@@ -86,7 +93,20 @@ export function createStage(
           : prefs;
         actor.step(Math.min(elapsed / 1000, 0.14), style, target);
         model.update();
-        painter?.render(view);
+        const pixels = painter?.render(view);
+        if (report && (time >= nextRegion || still())) {
+          outline ??= silhouette(model.drawables, opaque);
+          report(
+            outline(
+              view,
+              cssWidth,
+              cssHeight,
+              pixels,
+              still() || relaxed ? 1 : 2,
+            ),
+          );
+          nextRegion = time + (relaxed ? 160 : 60);
+        }
       } catch (error) {
         pause();
         events.failure(error);
@@ -99,6 +119,7 @@ export function createStage(
       wake();
     }
     function reset() {
+      nextRegion = 0;
       view = projection(
         model.canvasinfo,
         canvas.width,
@@ -114,12 +135,21 @@ export function createStage(
       if (!width || !height) {
         ready = false;
         pause();
+        report?.([]);
         return;
       }
       const scale = gl ? dpr : Math.min(dpr, 1.5);
       const w = Math.round(width * scale),
         h = Math.round(height * scale);
-      if (!ready || canvas.width !== w || canvas.height !== h) {
+      if (
+        !ready ||
+        canvas.width !== w ||
+        canvas.height !== h ||
+        width !== cssWidth ||
+        height !== cssHeight
+      ) {
+        cssWidth = width;
+        cssHeight = height;
         canvas.width = w;
         canvas.height = h;
         ready = true;
@@ -139,6 +169,8 @@ export function createStage(
       painter?.dispose();
       painter = undefined;
       pause();
+      report?.([]);
+      nextRegion = 0;
       events.lost();
     }
     function restored() {
@@ -156,6 +188,13 @@ export function createStage(
 
     return {
       resize,
+      track(listener?: (rectangles: Rectangle[]) => void) {
+        if (preview) return;
+        report = listener;
+        nextRegion = 0;
+        if (listener) wake();
+        else outline = undefined;
+      },
       change(value: Preferences) {
         const wasStill = still();
         prefs = value;
@@ -206,6 +245,8 @@ export function createStage(
       dispose() {
         stopped = true;
         pause();
+        report = undefined;
+        outline = undefined;
         observer.disconnect();
         visible.disconnect();
         canvas.removeEventListener("webglcontextlost", disconnected);

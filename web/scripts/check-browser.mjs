@@ -40,6 +40,8 @@ try {
     for (const result of results) {
       console.log(software ? "Canvas" : "WebGL", result);
       assert.equal(result.corner, 0);
+      assert.ok(result.rectangles > 1 && result.rectangles < 2000);
+      assert.ok(result.missing < result.pixels * 0.005);
       assert.ok(result.pixels > 15000);
       assert.deepEqual(result.targets, [
         "Body",

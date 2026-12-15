@@ -55,9 +55,8 @@ export function contains(
 export function hitTest(
   mesh: Meshes,
   areas: { Id: string; Name: string }[],
-  images: HTMLImageElement[],
+  opaque: ReturnType<typeof coverageMap>[],
 ) {
-  const opaque = images.map(coverageMap);
   const targets = areas
     .map((area) => ({ i: mesh.ids.indexOf(area.Id), name: area.Name }))
     .sort((a, b) => b.i - a.i);
