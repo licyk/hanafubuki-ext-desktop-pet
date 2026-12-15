@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted, ref } from "vue";
 import type { Session } from "../../app/session";
 import { BaseSwitch } from "@hanafubuki/extension-sdk/ui";
 import {
@@ -10,17 +11,26 @@ import {
 import { actions, type Target } from "../pet/reactions";
 import Icon from "../../shared/Icon.vue";
 import Destinations from "./Destinations.vue";
-const { model, warnings } = defineProps<{ model: Session; warnings: Word[] }>();
+const { model, warnings, held } = defineProps<{
+  model: Session;
+  warnings: Word[];
+  held: boolean;
+}>();
+const panel = ref<HTMLElement>();
+onMounted(() =>
+  panel.value?.querySelector("button")?.focus({ preventScroll: true }),
+);
 const { t, lang, busy, prefs, placement } = model;
 defineEmits<{
   move: [place: Place];
   react: [part: Target];
   toggle: [];
   settings: [];
+  release: [];
 }>();
 </script>
 <template>
-  <section id="pet-menu" class="menu panel" :aria-label="t('menu')">
+  <section ref="panel" id="pet-menu" class="menu panel" :aria-label="t('menu')">
     <div class="row between" role="group" :aria-label="t('play')">
       <button
         v-for="action in actions"
@@ -50,6 +60,15 @@ defineEmits<{
           @update:model-value="model.change({ [key]: $event })"
         />
       </div>
+      <button
+        v-if="held"
+        type="button"
+        class="btn btn-sm btn-subtle"
+        :disabled="busy"
+        @click="$emit('release')"
+      >
+        <Icon name="move" />{{ t("release") }}
+      </button>
       <div
         v-for="warning in warnings"
         :key="warning"
@@ -93,6 +112,10 @@ defineEmits<{
 }
 .floating .menu {
   width: calc(100% - var(--space-4));
+  gap: var(--space-0-5, 2px);
+}
+.floating .separator {
+  margin-block: var(--space-0-5, 2px);
 }
 .option {
   padding-inline: var(--space-2);

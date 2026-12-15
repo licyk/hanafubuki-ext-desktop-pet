@@ -45,6 +45,19 @@ try {
     stopped: true,
     unsupported: ["topUnsupported", "inputUnsupported"],
   });
+  assert.deepEqual(await page.evaluate(() => window.rendererChecks.edges()), {
+    held: [true, "bottom"],
+    released: [false, null],
+    ignored: 1,
+    settings: [
+      { enabled: true, release: false },
+      { enabled: true, release: true },
+      { enabled: false, release: false },
+      { enabled: true, release: false },
+    ],
+    warning: "peekUnsupported",
+    listeners: 0,
+  });
   for (const software of [false, true]) {
     const results = await page.evaluate(
       (software) =>

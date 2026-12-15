@@ -10,11 +10,18 @@ import {
 } from "@hanafubuki/extension-sdk/ui";
 import type { Session } from "../../app/session";
 import { fieldLabel, windowOptions, type Word } from "../../shared/words";
+import { useEdgeSettings } from "../placement/useEdge";
 import Destinations from "../placement/Destinations.vue";
 import Actor from "../pet/Actor.vue";
 import Icon from "../../shared/Icon.vue";
 const { model } = defineProps<{ model: Session }>();
 const { layout, t, lang, prefs, busy, system, style, problem } = model;
+const { held, warning, release } = useEdgeSettings();
+const descriptions = {
+  alwaysOnTop: "topHint",
+  clickThrough: "passHint",
+  peek: "peekHint",
+} as const;
 const fields = ["size", "expression"] as const;
 const switches = [
   { key: "follow", hint: "followInfo" },
@@ -76,7 +83,9 @@ onScopeDispose(() => window.clearTimeout(timer));
             v-for="key in windowOptions"
             :key="key"
             :title="fieldLabel(key, lang).title"
-            :description="t(key === 'alwaysOnTop' ? 'topHint' : 'passHint')"
+            :description="
+              t(key === 'peek' && warning ? warning : descriptions[key])
+            "
           >
             <SettingsSwitch
               :aria-label="fieldLabel(key, lang).title"
@@ -84,6 +93,11 @@ onScopeDispose(() => window.clearTimeout(timer));
               :disabled="busy"
               @update:model-value="model.change({ [key]: $event })"
             />
+          </SettingsRow>
+          <SettingsRow :title="t('release')" :description="t('releaseInfo')">
+            <button class="btn" :disabled="busy || !held" @click="release">
+              <Icon name="move" />{{ t("release") }}
+            </button>
           </SettingsRow>
         </SettingsGroup>
         <SettingsGroup :title="t('appearance')">

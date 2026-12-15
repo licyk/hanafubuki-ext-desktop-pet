@@ -1,5 +1,7 @@
 import { computed, createApp, h, shallowRef, ref } from "vue";
 import { defaults, type Place } from "../src/shared/words";
+import { useEdge, useEdgeSettings } from "../src/features/placement/useEdge";
+import { geometry, reports, snapSettings, notices, outputs } from "./frame";
 import { useDesktop } from "../src/features/placement/useDesktop";
 import { display, changes, regions, reject } from "./frame";
 
@@ -125,5 +127,53 @@ export async function desktop() {
     resumed,
     stopped,
     unsupported,
+  };
+}
+
+export async function edges() {
+  const prefs = shallowRef({ ...defaults });
+  const placement = computed<Place>(()=>"floating");
+  const el = document.body.appendChild(document.createElement("div"));
+  let floating!: ReturnType<typeof useEdge>,
+    settings!: ReturnType<typeof useEdgeSettings>;
+  const app = createApp({
+    setup() {
+      floating = useEdge({ prefs, placement });
+      settings = useEdgeSettings();
+      return () => h("div");
+    },
+  });
+  const notice = (name: string, source: string) =>
+    notices.forEach((send) => send(name, source));
+  app.mount(el);
+  await tick();
+  geometry.edge = "bottom";
+  reports.forEach((send) => send(geometry));
+  notice(outputs.at(-1)!, "desktop");
+  const held = [settings.held.value, floating.edge.value];
+  await settings.release();
+  const request = outputs.at(-1)!;
+  notice(request, "unrelated");
+  const ignored = snapSettings.length;
+  geometry.edge = null;
+  notice(request, "preferences");
+  await tick();
+  notice(outputs.at(-1)!, "desktop");
+  const released = [settings.held.value, floating.edge.value];
+  prefs.value = { ...prefs.value, peek: false };
+  await tick();
+  geometry.capabilities.snap = false;
+  prefs.value = { ...prefs.value, peek: true };
+  await tick();
+  const warning = floating.warning.value;
+  app.unmount();
+  el.remove();
+  return {
+    held,
+    released,
+    ignored,
+    settings: snapSettings,
+    warning,
+    listeners: notices.size + reports.size,
   };
 }

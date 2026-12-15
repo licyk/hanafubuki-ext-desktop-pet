@@ -20,3 +20,33 @@ export async function setWindowInputRegion(value: Rectangle[] | null) {
   if (value && reject.area) throw Error("shape failed");
   regions.push(value);
 }
+
+type Listener = (notice: string, from: string) => void;
+export const notices = new Set<Listener>();
+export const outputs: string[] = [];
+export function onFrameNotice(listener: Listener) {
+  notices.add(listener);
+  return () => notices.delete(listener);
+}
+export async function notifyFrames(name: string) {
+  outputs.push(name);
+}
+export const snapSettings: { enabled: boolean; release?: boolean }[] = [];
+export const geometry = {
+  edge: null as null | "bottom",
+  capabilities: { snap: true },
+};
+export const reports = new Set<(value: typeof geometry) => void>();
+export function onWindowGeometryChanged(
+  listener: (value: typeof geometry) => void,
+) {
+  reports.add(listener);
+  return () => reports.delete(listener);
+}
+export async function setWindowSnap(options: {
+  enabled: boolean;
+  release?: boolean;
+}) {
+  snapSettings.push(options);
+  return { ...geometry };
+}

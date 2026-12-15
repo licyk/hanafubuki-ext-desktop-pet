@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
 import type { Rectangle } from "../../live2d/silhouette";
 import type { Session } from "../../app/session";
 import { textureImages } from "../../live2d/assets";
@@ -12,10 +13,14 @@ const {
   model,
   preview = false,
   tracking = false,
+  edge = null,
+  menu = false,
 } = defineProps<{
   model: Session;
   preview?: boolean;
   tracking?: boolean;
+  edge?: WindowEdge | null;
+  menu?: boolean;
 }>();
 const { layout, t, style } = model;
 const emit = defineEmits<{
@@ -71,7 +76,9 @@ async function start() {
     );
     stage.resize(layout.value.dpr);
     track();
-    if (!preview) stage.play("Land");
+    stage.place(edge);
+    stage.menu(menu);
+    if (!preview && !edge) stage.play("Land");
     ready.value = true;
   } catch {
     fail();
@@ -90,6 +97,17 @@ watch(
 );
 watch(style, (value) => stage?.change(value));
 const pointer = tap();
+watch(
+  () => edge,
+  (next) => {
+    pointer.cancel();
+    stage?.place(next);
+  },
+);
+watch(
+  () => menu,
+  (open) => stage?.menu(open),
+);
 function move(e: PointerEvent) {
   pointer.move(e);
   stage?.look(e.clientX, e.clientY);
@@ -123,7 +141,7 @@ async function leave() {
   resume = undefined;
 }
 function land() {
-  stage?.play("Land");
+  if (!edge) stage?.play("Land");
 }
 const epoch = ref(0);
 async function retry() {

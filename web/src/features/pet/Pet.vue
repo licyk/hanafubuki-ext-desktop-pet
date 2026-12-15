@@ -7,11 +7,13 @@ import type { Word, Place } from "../../shared/words";
 import type { Target } from "./reactions";
 import Actor from "./Actor.vue";
 import { useDesktop } from "../placement/useDesktop";
+import { useEdge } from "../placement/useEdge";
 import PetMenu from "../placement/PetMenu.vue";
 const { model } = defineProps<{ model: Session }>();
 const { placement, t, prefs, busy, problem } = model;
 const root = ref<HTMLElement>();
 const { tracking, warnings, outline } = useDesktop(model, root);
+const { edge, warning, release } = useEdge(model);
 const menu = ref(false),
   line = ref<Word>();
 const toggle = ref<HTMLButtonElement>();
@@ -49,16 +51,19 @@ async function pause() {
   dismiss();
   if (await model.toggle()) say(prefs.value.paused ? "rest" : "back");
 }
+// The host reports the final edge before releasing this grip. A local
+// pointerup can arrive before the window manager has even moved the frame.
 let dragging = false;
 const stopOverlayDrag = onOverlayDrag((held) => {
-  if (held) return;
-  if (placement.value === "floating") drop();
-  else actor.value?.land();
+  if (held) dragging = true;
+  else if (dragging) {
+    dragging = false;
+    if (!edge.value) actor.value?.land();
+  }
 });
-function drop(event?: PointerEvent) {
-  if (!dragging || event?.buttons) return;
-  dragging = false;
-  actor.value?.land();
+async function letGo() {
+  dismiss();
+  await release();
 }
 // A native move consumes mouseup on WebKitGTK. The next press can arrive
 // as mousedown alone. A non-mouse press suppresses the compatibility mouse event.
@@ -68,8 +73,7 @@ async function drag(event: MouseEvent) {
     if (event.pointerType === "mouse" || !event.isPrimary) return;
     event.preventDefault();
   }
-  dragging = true;
-  if (!(await model.drag())) dragging = false;
+  await model.drag();
 }
 function key(event: KeyboardEvent) {
   if (event.key === "Escape" && menu.value) {
@@ -79,15 +83,11 @@ function key(event: KeyboardEvent) {
   }
 }
 onMounted(() => {
-  window.addEventListener("pointerup", drop);
-  window.addEventListener("pointermove", drop);
   window.addEventListener("keydown", key, true);
 });
 onBeforeUnmount(() => {
   stopOverlayDrag();
   window.clearTimeout(timer);
-  window.removeEventListener("pointerup", drop);
-  window.removeEventListener("pointermove", drop);
   window.removeEventListener("keydown", key, true);
 });
 </script>
@@ -95,7 +95,7 @@ onBeforeUnmount(() => {
   <main
     ref="root"
     class="home stack"
-    :class="{ floating: placement === 'floating' }"
+    :class="{ floating: placement === 'floating', hanging: edge === 'top' }"
     :aria-label="t('title')"
   >
     <header class="row controls" @contextmenu.prevent="menu = true">
@@ -138,6 +138,8 @@ onBeforeUnmount(() => {
           ref="actor"
           :model="model"
           :tracking="tracking"
+          :edge="edge"
+          :menu="menu"
           @outline="outline"
           @say="say"
         />
@@ -147,7 +149,9 @@ onBeforeUnmount(() => {
         <PetMenu
           v-if="menu"
           :model="model"
-          :warnings="warnings"
+          :warnings="warning ? [...warnings, warning] : warnings"
+          :held="!!edge"
+          @release="letGo"
           @settings="settings"
           @toggle="pause"
           @react="react"
@@ -179,6 +183,15 @@ onBeforeUnmount(() => {
 }
 .floating .controls {
   padding-top: var(--space-2);
+}
+.hanging {
+  flex-direction: column-reverse;
+}
+.hanging .controls {
+  padding-block: 0 var(--space-2);
+}
+.hanging .bubble {
+  inset-block: auto 0;
 }
 .handle {
   gap: var(--space-1);

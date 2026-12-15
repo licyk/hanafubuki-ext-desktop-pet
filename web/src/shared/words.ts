@@ -3,7 +3,7 @@ import type { Style } from "../live2d/motion";
 import type { Size } from "../live2d/projection";
 
 export type Appearance = Style & { doze: boolean; size: Size };
-export const windowOptions = ["alwaysOnTop", "clickThrough"] as const;
+export const windowOptions = ["alwaysOnTop", "clickThrough", "peek"] as const;
 export type WindowOption = (typeof windowOptions)[number];
 export type Preferences = Appearance & { bubbles: boolean } & Record<
     WindowOption,
@@ -59,6 +59,23 @@ const words = {
     "Couldn’t apply the input area. Try toggling it again.",
     "未能更新穿透区域，请重新切换。",
   ],
+  peekUnsupported: [
+    "This desktop controls positioning. You can still drag Hana.",
+    "当前桌面由系统决定位置，仍可手动拖动。",
+  ],
+  peekFailed: [
+    "Couldn’t apply edge snapping. Try switching it on again.",
+    "应用贴边失败，请尝试重新开启。",
+  ],
+  peekHint: [
+    "Drop Hana near an outer edge and hover to bring her closer. Wayland supports manual dragging only.",
+    "将小花拖到桌面外沿松手，移入指针让她多探出一点。Wayland 下仅支持手动拖动。",
+  ],
+  release: ["Release edge", "解除贴边"],
+  releaseInfo: [
+    "Keep snapping enabled for the next drag.",
+    "只解除这一次，下次拖动仍可贴边。",
+  ],
   topHint: [
     "Keep Hana above ordinary windows when supported by your desktop.",
     "系统支持时，让小花保持在普通窗口上方。",
@@ -87,8 +104,8 @@ const words = {
     "系统已开启减少动态效果。",
   ],
   placeHint: [
-    "Use the grip above Hana to move her. Reset position brings her home and clears saved positions.",
-    "拖动小花上方的手柄调整位置。重置位置会让小花回到主界面，并清除各处记住的位置。",
+    "Use the grip beside the menu to move her. Reset position brings her home and clears saved positions.",
+    "拖动菜单旁的手柄调整位置。重置位置会让小花回到主界面，并清除各处记住的位置。",
   ],
   how: [
     "Tap Hana’s head, ears, hand or tail. Use Enter to pet her.",

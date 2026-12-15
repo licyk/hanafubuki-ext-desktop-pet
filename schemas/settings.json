@@ -180,5 +180,17 @@
       }
     },
     "default": true
+  },
+  {
+    "key": "peek",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Peek at screen edges",
+        "zh": "贴边探头"
+      }
+    },
+    "default": true
   }
 ]

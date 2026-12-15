@@ -68,6 +68,8 @@ export function windowRegion(
   }
   const mutation = new MutationObserver(connect);
   mutation.observe(root, { childList: true, subtree: true });
+  const placement = new MutationObserver(measure);
+  placement.observe(root, { attributes: true, attributeFilter: ["class"] });
   document.addEventListener("visibilitychange", measure);
   connect();
   return {
@@ -78,6 +80,7 @@ export function windowRegion(
     stop() {
       document.removeEventListener("visibilitychange", measure);
       mutation.disconnect();
+      placement.disconnect();
       resize.disconnect();
     },
   };
