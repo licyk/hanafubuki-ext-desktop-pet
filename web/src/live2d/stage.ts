@@ -33,28 +33,28 @@ export function createStage(
     model.update();
     const draw = () =>
       gl ? renderer(gl, model, images) : software(canvas, model, images);
-    let painter = draw();
+    let painter: ReturnType<typeof draw> | undefined = draw();
     let view: Projection;
     let ratio = 1,
       ready = false,
       hidden = false,
-      lost = false,
       stopped = false;
     let timer = 0,
+      next = 0,
       last = 0;
     let lastEvent = performance.now();
     let target: Direction = { x: 0, y: 0 };
     let reaction: Face | undefined;
     const still = () => preview || prefs.reduced || prefs.paused;
     function wake() {
-      if (timer || stopped || hidden || document.hidden || lost || !ready)
+      if (timer || stopped || hidden || document.hidden || !painter || !ready)
         return;
       timer = requestAnimationFrame(frame);
     }
     function pause() {
       if (timer) cancelAnimationFrame(timer);
       timer = 0;
-      last = 0;
+      last = next = 0;
     }
     function frame(time: number) {
       timer = 0;
@@ -63,11 +63,16 @@ export function createStage(
         idleFor > 3500 && (actor.action === "Sleep" || actor.action === "Idle");
       const fps = relaxed ? (gl ? 12 : 8) : gl ? 30 : 18;
       const elapsed = last ? time - last : 0;
-      if (!still() && last && elapsed < 1000 / fps - 0.75) {
+      const interval = 1000 / fps;
+      if (!still() && next > time + 0.75 && elapsed < interval) {
         wake();
         return;
       }
       last = time;
+      next = Math.max(
+        time + interval / 2,
+        Math.min(time, next || time) + interval,
+      );
       try {
         if (
           !still() &&
@@ -81,7 +86,7 @@ export function createStage(
           : prefs;
         actor.step(Math.min(elapsed / 1000, 0.14), style, target);
         model.update();
-        painter.render(view);
+        painter?.render(view);
       } catch (error) {
         pause();
         events.failure(error);
@@ -130,15 +135,15 @@ export function createStage(
     visible.observe(canvas);
     function disconnected(event: Event) {
       event.preventDefault();
-      lost = true;
+      // Old handles are invalid once the context is restored.
+      painter?.dispose();
+      painter = undefined;
       pause();
       events.lost();
     }
     function restored() {
       try {
-        painter.dispose();
         painter = draw();
-        lost = false;
         events.restored();
         wake();
       } catch (error) {
@@ -206,7 +211,7 @@ export function createStage(
         canvas.removeEventListener("webglcontextlost", disconnected);
         canvas.removeEventListener("webglcontextrestored", restored);
         document.removeEventListener("visibilitychange", visibility);
-        painter.dispose();
+        painter?.dispose();
         live.release();
       },
     };
