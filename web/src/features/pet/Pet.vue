@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { onOverlayDrag } from "@hanafubuki/extension-sdk/frame";
 import type { Session } from "../../app/session";
 import Icon from "../../shared/Icon.vue";
 import type { Word, Place } from "../../shared/words";
@@ -45,6 +46,9 @@ async function pause() {
   dismiss();
   if (await model.toggle()) say(prefs.value.paused ? "rest" : "back");
 }
+const stopOverlayDrag = onOverlayDrag((held) => {
+  if (!held) actor.value?.land();
+});
 let dragging = false;
 function drop(event: PointerEvent) {
   if (!dragging || event.buttons) return;
@@ -69,6 +73,7 @@ onMounted(() => {
   window.addEventListener("keydown", key, true);
 });
 onBeforeUnmount(() => {
+  stopOverlayDrag();
   window.clearTimeout(timer);
   window.removeEventListener("pointerup", drop);
   window.removeEventListener("pointermove", drop);
