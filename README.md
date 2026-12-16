@@ -52,7 +52,7 @@ python scripts/package.py
 
 The browser test runs the real offline pipeline in Chromium, checks the transparent canvas and six hit targets, recovers a lost WebGL context and also exercises software rendering. A Linux machine without browser libraries may need Playwright's `install --with-deps chromium`.
 
-The installer reads `dist/io.github.licyk.desktop-pet-0.1.0.zip`. The update source is `dist/latest.json`. The two pages share a single bundle with embedded model assets. Development links also use the built `ui/`. See [the artwork and animation sources](art/README.md) for editing the puppet.
+The installer reads `dist/io.github.licyk.desktop-pet-0.1.1.zip`. The update source is `dist/latest.json`. The two pages share a single bundle with embedded model assets. Development links also use the built `ui/`. See [the artwork and animation sources](art/README.md) for editing the puppet.
 
 ## Credits and license
 

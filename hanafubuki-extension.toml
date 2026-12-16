@@ -1,7 +1,7 @@
 schema = 1
 id = "io.github.licyk.desktop-pet"
 name = { en = "Hana · Desktop pet", zh = "小花 · 桌宠" }
-version = "0.1.0"
+version = "0.1.1"
 publisher = "licyk"
 license = "GPL-3.0-only"
 description = { en = "A little cat companion for your workspace, instance manager or desktop.", zh = "一只会挥手、打盹的猫娘，陪你在主界面、实例管理或桌面上工作。" }
