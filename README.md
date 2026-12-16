@@ -19,6 +19,21 @@ Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ex
 
 Open Hana’s settings to recover the position, preview different sizes, adjust local pointer tracking, speech bubbles or naps, pause, or reduce motion. System reduced motion is respected. The model runs offline in the sandboxed frame. Transparent desktop windows need a compositor. A software renderer is available when WebGL is unavailable.
 
+## 性能基线 · Performance baseline
+
+This comparison isolates the current frame’s optional click-through input-region updates. It is not a native-window benchmark.
+
+Ubuntu 24.04.4 on an AMD Ryzen 9 5900X (12 cores / 24 threads), Playwright Chromium 153.0.8010.12. The WebGL path used Chromium’s SwiftShader renderer; the fallback forced WebGL unavailable and used Canvas 2D. The 248 × 344 page ran in a sandboxed iframe. Each state was sampled for 5 seconds in three runs. “Active” sends synthetic pointer and keyboard input; the idle sample starts after the page settles. Values are the mean of those runs.
+
+| Renderer | Load | Chromium CPU off → on¹ | Draws/s off → on | JS draw p95 ms off → on² | Host calls/s when on³ |
+| --- | --- | ---: | ---: | ---: | ---: |
+| WebGL / SwiftShader | Idle | 69.2% → 72.0% | 12.0 → 12.0 | 0.33 → 4.40 | 5.99 |
+| WebGL / SwiftShader | Active | 165.2% → 171.7% | 29.9 → 30.0 | 0.30 → 4.67 | 15.18 |
+| Canvas 2D | Idle | 13.7% → 14.9% | 8.1 → 8.1 | 15.13 → 15.80 | 4.06 |
+| Canvas 2D | Active | 29.0% → 27.4% | 18.0 → 18.0 | 15.27 → 15.93 | 12.18 |
+
+“Off” and “on” mean click-through disabled and enabled. ¹ CPU is the summed Chromium process-tree time; 100% is one logical CPU core. ² JS draw time measures the instrumented canvas calls during a painted frame, not GPU completion or compositor presentation. ³ The test bridge counts input-region messages and does not measure native host latency. This harness does not measure Tauri, the operating-system compositor, a physical GPU, multi-display behavior or interaction with another application. Treat the figures as a repeatable browser-side comparison, not as native performance claims.
+
 ## Build
 
 The checked-in `model/` is sufficient to build and test the extension. Use Node.js 22.12+ or 24, npm, Bun and Python 3.11+.
