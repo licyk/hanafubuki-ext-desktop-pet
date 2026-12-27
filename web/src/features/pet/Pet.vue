@@ -100,7 +100,7 @@ onBeforeUnmount(() => {
   >
     <header
       class="row controls"
-      :class="{ reduced: style.reduced }"
+      :class="{ reduced: style.reduced, compact: prefs.compactControls }"
       @contextmenu.prevent="menu = true"
     >
       <span
@@ -187,10 +187,10 @@ onBeforeUnmount(() => {
 }
 @media (hover: hover) {
   /* Keep the same hit targets while hidden, including in click-through mode. */
-  .controls:not(:hover):not(:has(:focus-visible)) {
+  .controls.compact:not(:hover):not(:has(:focus-visible)) {
     opacity: 0;
   }
-  .controls:not(.reduced) {
+  .controls.compact:not(.reduced) {
     transition: opacity var(--motion-state);
   }
 }

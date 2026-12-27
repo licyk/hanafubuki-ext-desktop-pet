@@ -5,7 +5,7 @@ import type { Size } from "../live2d/projection";
 export type Appearance = Style & { doze: boolean; size: Size };
 export const windowOptions = ["alwaysOnTop", "clickThrough", "peek"] as const;
 export type WindowOption = (typeof windowOptions)[number];
-export type Preferences = Appearance & { bubbles: boolean } & Record<
+export type Preferences = Appearance & { bubbles: boolean; compactControls: boolean } & Record<
     WindowOption,
     boolean
   >;
@@ -98,6 +98,10 @@ const words = {
   gentleInfo: [
     "Keep expressions and bubbles without tracking, jumping or loops.",
     "保留表情和气泡，停止跟随、跳跃与循环动作。",
+  ],
+  controlsInfo: [
+    "Hide the grip, menu and close button until you hover or focus them. Turn off to keep them visible.",
+    "鼠标移入或键盘聚焦时才显示手柄、菜单和关闭按钮。关闭后一直显示。",
   ],
   osInfo: [
     "Your system has reduced motion turned on.",

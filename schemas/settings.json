@@ -122,6 +122,18 @@
     "default": true
   },
   {
+    "key": "compactControls",
+    "kind": "boolean",
+    "label": {
+      "kind": "literal",
+      "text": {
+        "en": "Hide controls until hovered",
+        "zh": "隐藏操作栏"
+      }
+    },
+    "default": true
+  },
+  {
     "key": "doze",
     "kind": "boolean",
     "label": {

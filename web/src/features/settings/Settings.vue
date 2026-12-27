@@ -26,6 +26,7 @@ const fields = ["size", "expression"] as const;
 const switches = [
   { key: "follow", hint: "followInfo" },
   { key: "bubbles" },
+  { key: "compactControls", hint: "controlsInfo" },
   { key: "doze", hint: "napInfo" },
   { key: "reduced", hint: "gentleInfo" },
   { key: "paused" },
