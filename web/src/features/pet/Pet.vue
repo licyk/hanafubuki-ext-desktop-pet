@@ -10,7 +10,7 @@ import { useDesktop } from "../placement/useDesktop";
 import { useEdge } from "../placement/useEdge";
 import PetMenu from "../placement/PetMenu.vue";
 const { model } = defineProps<{ model: Session }>();
-const { placement, t, prefs, busy, problem } = model;
+const { placement, t, prefs, busy, problem, style } = model;
 const root = ref<HTMLElement>();
 const { tracking, warnings, outline } = useDesktop(model, root);
 const { edge, warning, release } = useEdge(model);
@@ -98,7 +98,11 @@ onBeforeUnmount(() => {
     :class="{ floating: placement === 'floating', hanging: edge === 'top' }"
     :aria-label="t('title')"
   >
-    <header class="row controls" @contextmenu.prevent="menu = true">
+    <header
+      class="row controls"
+      :class="{ reduced: style.reduced }"
+      @contextmenu.prevent="menu = true"
+    >
       <span
         v-if="placement === 'floating'"
         class="handle row panel"
@@ -180,6 +184,15 @@ onBeforeUnmount(() => {
 }
 .controls {
   padding: var(--space-1) var(--space-2) 0;
+}
+@media (hover: hover) {
+  /* Keep the same hit targets while hidden, including in click-through mode. */
+  .controls:not(:hover):not(:has(:focus-visible)) {
+    opacity: 0;
+  }
+  .controls:not(.reduced) {
+    transition: opacity var(--motion-state);
+  }
 }
 .floating .controls {
   padding-top: var(--space-2);
