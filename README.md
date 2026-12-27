@@ -1,25 +1,21 @@
-# 小花 · Hana
+# Hana · Desktop pet for Hanafubuki
 
-给 Hanafubuki 的 Live2D 桌宠。小花会眨眼、挥手、动耳朵，安静一会儿还会打盹。她可以跟你一起看实例，也可以留在桌面上。
+English · [简体中文](README.zh-CN.md)
 
-![小花的角色设定图](art/concept/hana.png)
+Hana is a Live2D companion who blinks, waves, twitches her ears and takes naps when things get quiet. She can keep you company in Hanafubuki or float on your desktop.
 
-## 使用
-
-1. 使用 Hanafubuki 0.4.55 或更新的 0.4.x 版本。从 [Releases](https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest) 下载以 `.zip` 结尾的扩展包，在应用的扩展管理中安装并启用。源代码压缩包用于开发。
-2. 小花默认出现在主界面右下方。点头部、耳朵、手或尾巴，或者用键盘聚焦小花后按 Enter。打开菜单也能选择摸头、动耳朵、挥手和开心。
-3. 将鼠标移到操作栏可显示按钮，移开后自动隐藏。操作栏通常在上方，吸附到屏幕顶部时在下方。拖动手柄调整位置。在菜单里选择主界面、实例管理或桌面悬浮窗。关闭目标窗口即可让小花回家。如果位置不便操作，可在设置页重置。
-4. 在设置里预览大小，开关指针跟随、自动打盹、对话气泡和动作。指针跟随仅在小花的区域内生效。开启系统或扩展的减少动态效果后，保留表情、气泡及可点击的菜单。
-
-动画使用打包的 MOC3 模型、纹理、动作、表情和物理参数，全程离线。无需 Python 后端、网络或全局鼠标权限。透明合成需要操作系统及窗口管理器支持。WebGL 不可用时使用软件渲染，帧率可能降低。
+![Hana character study](art/concept/hana.png)
 
 ## Getting started
 
-Install the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest) in Hanafubuki 0.4.55 or a newer 0.4.x and enable it. Touch Hana’s ears, head, hand or tail, press Enter while she has focus, or use her menu. Hover over the controls to reveal them. They hide when the pointer leaves. Look above Hana, or below her when she hangs from the top edge. Drag the grip to move her. The menu switches between home, the instance manager and a floating desktop window. Close the destination to return home.
+1. Use Hanafubuki 0.4.55 or a newer 0.4.x release. Download the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest), then install and enable it in the extension manager. The source archives are for development.
+2. Hana starts in the lower-right corner of the home screen. Tap her head, ears, hand or tail, or focus her and press Enter. You can also choose a reaction from her menu.
+3. Hover above Hana to reveal the controls. When she hangs from the top edge, look below her instead. The controls hide when the pointer leaves. Drag the grip to move her. Use the menu to switch between home, the instance manager and a floating desktop window. Close the destination to return home.
+4. Open settings to reset her position, preview sizes, adjust pointer tracking, naps and speech bubbles, or pause animation. Tracking works only within Hana’s area. Reduced motion in the system or extension keeps expressions, bubbles and the menu available.
 
-Open Hana’s settings to recover the position, preview different sizes, adjust local pointer tracking, speech bubbles or naps, pause, or reduce motion. System reduced motion is respected. The model runs offline in the sandboxed frame. Transparent desktop windows need a compositor. A software renderer is available when WebGL is unavailable.
+The sandboxed frame runs offline with the bundled MOC3 model, textures, motions, expressions and physics. It needs no Python backend, network connection or global pointer access. Transparent desktop windows require a compositor. If WebGL is unavailable, software rendering may run at a lower frame rate.
 
-## 性能基线 · Performance baseline
+## Performance baseline
 
 This comparison isolates the current frame’s optional click-through input-region updates. It is not a native-window benchmark.
 
