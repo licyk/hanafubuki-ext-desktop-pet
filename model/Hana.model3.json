@@ -211,6 +211,22 @@
       "Name": "Head"
     },
     {
+      "Id": "GripUpperArmL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "GripForearmL",
+      "Name": "Hand"
+    },
+    {
+      "Id": "GripUpperArmR",
+      "Name": "Hand"
+    },
+    {
+      "Id": "GripForearmR",
+      "Name": "Hand"
+    },
+    {
       "Id": "PawL",
       "Name": "Hand"
     },

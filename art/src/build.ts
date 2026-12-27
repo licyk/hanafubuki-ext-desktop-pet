@@ -1,3 +1,4 @@
+import { upperArms, forearms } from "./paint/sleeves";
 import { parameters, zones } from "./rigging/body";
 import { build } from "./rigging/artwork";
 import { tail, legs, skirt } from "./paint/base";
@@ -22,6 +23,7 @@ build(
       ...arm.map(whenStanding),
       ...bob,
       ...blouse,
+      ...upperArms,
       ...cardigan,
       whenStanding(shoulder),
       ...collar,
@@ -34,6 +36,7 @@ build(
       ...brows,
       ...flowers,
       ...wave.map(whenStanding),
+      ...forearms,
       ...paws,
     ],
   },

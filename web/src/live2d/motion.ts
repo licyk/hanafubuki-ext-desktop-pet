@@ -118,6 +118,24 @@ export function animation(p: Parameters, assets: Assets) {
   function expression(face: Face) {
     for (const { i, value } of expressions[face]) p.values[i] = value;
   }
+  function pat(t: number) {
+    const v = p.values;
+    const yaw = v[index.AngleX];
+    const roll = v[index.AngleZ];
+    v[index.AngleX] = v[index.AngleZ] = 0;
+    clips.Pat.apply(t);
+    // The pat is relative to the current lean, including an inverted or side grip.
+    const sway = v[index.AngleZ];
+    v[index.AngleZ] = roll + sway * 0.32;
+    v[index.AngleX] = yaw + v[index.AngleX] * 0.45;
+    v[index.BodyAngleZ] += sway * 0.24;
+    // Transfer most of the pressure to the spring rooted at the feet.
+    const pressure = v[index.Pat];
+    v[index.Jump] = -pressure * 0.22;
+    v[index.Pat] = pressure * 0.25;
+    v[index.AngleY] -= pressure * 4;
+    return pressure;
+  }
   function step(seconds: number, style: Style, aim: Direction) {
     const v = p.values;
     v.set(p.defaultValues);
@@ -142,18 +160,13 @@ export function animation(p: Parameters, assets: Assets) {
     v[index.EyeLOpen] = Math.min(v[index.EyeLOpen], blink);
     v[index.EyeROpen] = Math.min(v[index.EyeROpen], blink);
     const clip = active === "Twitch" && mirrored ? twitchR : clips[active];
+    let pressure = 0;
     if (active !== "Idle") {
-      if (clip.loop) clip.apply(elapsed);
+      if (active === "Pat") pressure = pat(elapsed);
+      else if (clip.loop) clip.apply(elapsed);
       else clip.apply(Math.min(elapsed, clip.span));
       if (!clip.loop && elapsed >= clip.span && active !== "Transfer")
         active = "Idle";
-    }
-    if (previous) {
-      const weight = ease(elapsed / 0.14);
-      if (weight === 1) previous = undefined;
-      else
-        for (let i = 0; i < v.length; i++)
-          v[i] += (previous[i] - v[i]) * (1 - weight);
     }
     const tracking =
       style.follow &&
@@ -165,9 +178,17 @@ export function animation(p: Parameters, assets: Assets) {
     gaze.y += ((tracking ? aim.y : 0) - gaze.y) * speed;
     v[index.EyeBallX] = gaze.x * 0.83;
     v[index.EyeBallY] = gaze.y * 0.66;
-    v[index.AngleX] += gaze.x * 15;
-    v[index.AngleY] += gaze.y * 10;
-    v[index.AngleZ] -= gaze.x * 3;
+    const follow = 1 - pressure * 0.5;
+    v[index.AngleX] += gaze.x * 15 * follow;
+    v[index.AngleY] += gaze.y * 10 * follow;
+    v[index.AngleZ] -= gaze.x * 3 * follow;
+    if (previous) {
+      const weight = ease(elapsed / 0.14);
+      if (weight === 1) previous = undefined;
+      else
+        for (let i = 0; i < v.length; i++)
+          v[i] += (previous[i] - v[i]) * (1 - weight);
+    }
     chains.advance(seconds);
   }
   return {

@@ -1,3 +1,4 @@
+import { gripArms, pull } from "./grip";
 import { rotate, type Zone, type Param, type Binding } from "./mesh";
 
 const parameters: Param[] = [];
@@ -105,15 +106,9 @@ export const zones: Zone[] = [
     box: [0, 0, 1024, 1536],
     grid: [6, 9],
     axes: ["ParamGripTurn", "ParamPeek"],
-    at: (x, y, side, amount) => {
-      const reach = amount * (amount < 0 ? 416 : 133);
-      const weight = 1 - 0.65 * clamp((y - 746) / 722);
-      return [
-        x + side * weight * (92 + reach * 0.5),
-        y + 10 * Math.abs(side) - reach * weight * (1 - Math.abs(side) * 0.134),
-      ];
-    },
+    at: pull,
   },
+  ...gripArms,
   {
     id: "Hold",
     parent: "Perch",

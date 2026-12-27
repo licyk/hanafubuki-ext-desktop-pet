@@ -194,6 +194,14 @@
       "Name": "Body"
     },
     {
+      "Id": "PartGripUpperArmL",
+      "Name": "GripUpperArmL"
+    },
+    {
+      "Id": "PartGripUpperArmR",
+      "Name": "GripUpperArmR"
+    },
+    {
       "Id": "PartCardigan",
       "Name": "Cardigan"
     },
@@ -244,6 +252,14 @@
     {
       "Id": "PartWave",
       "Name": "Wave"
+    },
+    {
+      "Id": "PartGripForearmL",
+      "Name": "GripForearmL"
+    },
+    {
+      "Id": "PartGripForearmR",
+      "Name": "GripForearmR"
     },
     {
       "Id": "PartHold",

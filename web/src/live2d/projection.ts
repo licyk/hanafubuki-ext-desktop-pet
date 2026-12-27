@@ -15,8 +15,10 @@ export function projection(
       height / (info.CanvasHeight + 124),
     ) * margin;
   const span = pixelScale * info.PixelsPerUnit;
-  // The rig's Perch warp holds the paws on the canvas origin.
-  const cx = edge === "left" ? 0 : edge === "right" ? width : width / 2;
+  // Keep the curled fingertips inside the side edge while the cuffs meet it.
+  const inset = 27 * pixelScale;
+  const cx =
+    edge === "left" ? inset : edge === "right" ? width - inset : width / 2;
   const cy =
     edge === "top"
       ? 0

@@ -1,11 +1,113 @@
 export { desktop, edges } from "./desktop";
 import type { Rectangle } from "../src/live2d/silhouette";
 import { createStage } from "../src/live2d/stage";
-import { textureImages } from "../src/live2d/assets";
+import { openModel, type Meshes } from "../src/live2d/core";
+import { contains, coverageMap } from "../src/live2d/hit";
+import { projection } from "../src/live2d/projection";
+import { raster } from "../src/live2d/raster";
+import { animation } from "../src/live2d/motion";
+import { bytes, scene, textureImages } from "../src/live2d/assets";
 import { defaults } from "../src/shared/words";
 
 const nextFrame = () =>
   new Promise<number>((resolve) => requestAnimationFrame(resolve));
+
+function checkArms(textures: HTMLImageElement[]) {
+  const opaque = textures.map(coverageMap);
+  const { model, release } = openModel(window.PurismCore!, bytes());
+  try {
+    const actor = animation(model.parameters, scene);
+    const mesh = model.drawables;
+    for (const edge of ["left", "right"] as const) {
+      actor.place(edge);
+      for (let frame = 0; frame < 110; frame++) {
+        if (frame === 21) actor.peek.hover(true);
+        if (frame === 36) actor.play("Pat");
+        if (frame === 60) actor.peek.hover(false);
+        actor.step(1 / 30, defaults, { x: 0, y: 0 });
+        model.update();
+        for (const side of ["L", "R"]) {
+          const forearm = mesh.ids.indexOf("GripForearm" + side);
+          if (frame === 20 || frame === 35 || frame === 109) {
+            for (const size of ["small", "normal", "large"] as const) {
+              const view = projection(model.canvasinfo, 248, 344, size, edge);
+              const visible = exposedSleeve(mesh, side, opaque, view);
+              if (visible !== (frame === 35))
+                throw Error(
+                  [edge, size, frame, side, "sleeve visibility", visible].join(
+                    " ",
+                  ),
+                );
+            }
+          }
+          for (const part of ["Mitten", "GripUpperArm"]) {
+            const joint = mesh.ids.indexOf(part + side);
+            if (!overlap(mesh, forearm, joint, opaque))
+              throw Error([edge, frame, part, side].join(" "));
+          }
+        }
+      }
+    }
+  } finally {
+    release();
+  }
+}
+
+// Count only fabric on the screen and outside the fixed cuff.
+function exposedSleeve(
+  mesh: Meshes,
+  side: string,
+  opaque: ReturnType<typeof coverageMap>[],
+  view: ReturnType<typeof projection>,
+) {
+  const exposed = new Set<number>();
+  for (const part of ["GripUpperArm", "GripForearm", "Mitten"]) {
+    const id = mesh.ids.indexOf(part + side);
+    const points = mesh.vertexPositions[id];
+    const painted = opaque[mesh.textureIndices[id]];
+    raster(
+      points,
+      mesh.vertexUvs[id],
+      mesh.indices[id],
+      new Float32Array(points.length),
+      view,
+      248,
+      344,
+      (pixel, u, v) => {
+        if (!painted(u, v)) return;
+        if (part === "Mitten") exposed.delete(pixel);
+        else exposed.add(pixel);
+      },
+    );
+  }
+  return exposed.size > 0;
+}
+
+// Transparent padding around each atlas tile must not count as a joint.
+function overlap(
+  mesh: Meshes,
+  a: number,
+  b: number,
+  opaque: ReturnType<typeof coverageMap>[],
+) {
+  if (!mesh.opacities[a] || !mesh.opacities[b]) return false;
+  const points = mesh.vertexPositions[a];
+  const uv = mesh.vertexUvs[a];
+  const painted = opaque[mesh.textureIndices[a]];
+  for (let i = 0; i < points.length; i += 2)
+    if (
+      painted(uv[i], uv[i + 1]) &&
+      contains(
+        mesh,
+        b,
+        points[i],
+        points[i + 1],
+        opaque[mesh.textureIndices[b]],
+      )
+    )
+      return true;
+  return false;
+}
 
 export async function exercise(software: boolean) {
   const canvas = document.createElement("canvas");
@@ -14,6 +116,7 @@ export async function exercise(software: boolean) {
   // A canvas bound to 2D cannot also have a WebGL context.
   if (software) canvas.getContext("2d");
   const textures = await textureImages();
+  if (!software) checkArms(textures);
   let problem: unknown;
   let lost!: () => void, restored!: () => void;
   const disconnected = new Promise<void>((resolve) => {

@@ -1,3 +1,4 @@
+import { projection } from "../src/live2d/projection";
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { hana } from "./hana";
@@ -198,6 +199,70 @@ test("peeking reverses a reach, holds it in the menu and keeps each grip during 
     expect(read("Perch")).toBe(0);
     expect(read("Brace")).toBe(0);
     expect(read("Jump")).toBeGreaterThan(0.5);
+  } finally {
+    release();
+  }
+});
+
+test("both side grips stay inside the frame through entry, reach and pat", () => {
+  const { model, release } = hana();
+  try {
+    const { parameters: p, drawables: mesh } = model;
+    const actor = animation(p, scene);
+    const paws = ["PawL", "PawR"].map((id) => mesh.ids.indexOf(id));
+    for (const edge of ["left", "right"] as const) {
+      actor.place(edge);
+      const { unproject } = projection(
+        model.canvasinfo,
+        248,
+        344,
+        "normal",
+        edge,
+      );
+      const [left] = unproject(0, 0);
+      const [right] = unproject(248, 0);
+      for (let frame = 0; frame < 110; frame++) {
+        if (frame === 21) actor.peek.hover(true);
+        if (frame === 36) actor.play("Pat");
+        if (frame === 60) actor.peek.hover(false);
+        actor.step(1 / 30, style, aim);
+        model.update();
+        for (const paw of paws) {
+          expect(mesh.opacities[paw]).toBe(1);
+          const points = mesh.vertexPositions[paw];
+          expect(
+            points.every((v, i) => i % 2 === 1 || (v >= left && v <= right)),
+          ).toBeTrue();
+        }
+      }
+    }
+  } finally {
+    release();
+  }
+});
+
+test("a pat bends the body and keeps the underlying side lean", () => {
+  const { model, release } = hana();
+  try {
+    const p = model.parameters;
+    const actor = animation(p, scene);
+    const read = (name: string) => p.values[p.ids.indexOf("Param" + name)];
+    for (const edge of [null, "left", "right"] as const) {
+      actor.place(edge);
+      for (let i = 0; i < 30; i++) actor.step(1 / 30, style, aim);
+      const roll = read("AngleZ");
+      actor.play("Pat");
+      for (let i = 1; i <= 67; i++) {
+        actor.step(1 / 30, style, aim);
+        if (edge) expect(Math.abs(read("AngleZ") - roll)).toBeLessThan(5);
+        if (i === 10) {
+          expect(read("Jump")).toBeLessThan(0);
+          expect(read("Pat")).toBeGreaterThan(0);
+        }
+      }
+      expect(read("Jump")).toBe(0);
+      expect(read("Pat")).toBe(0);
+    }
   } finally {
     release();
   }
