@@ -54,7 +54,7 @@ python scripts/package.py
 
 浏览器测试在 Chromium 中运行实际的离线渲染流程，检查透明画布和六个交互区域，验证 WebGL 上下文丢失后的恢复以及软件渲染。Linux 缺少浏览器依赖时，可使用 Playwright 的 `install --with-deps chromium` 安装命令。
 
-安装包为 `dist/io.github.licyk.desktop-pet-0.1.2.zip`，更新清单为 `dist/latest.json`。桌宠和设置页面共用一个内嵌模型资源的前端包。开发链接也使用构建后的 `ui/`。如需修改角色，请查阅[美术与动画源文件说明](art/README.md)。
+安装包为 `dist/io.github.licyk.desktop-pet-0.1.2.zip`，更新清单为 `dist/latest.json`。桌宠和设置页面共用一个内嵌模型资源的前端包。Git 会忽略构建生成的 `ui/` 目录。克隆仓库后，使用开发链接或打包前，请先在 `web/` 中运行 `npm ci` 和 `bun run build`。修改前端或模型后需要重新构建。如需修改角色，请查阅[美术与动画源文件说明](art/README.md)。
 
 ## 致谢与许可
 

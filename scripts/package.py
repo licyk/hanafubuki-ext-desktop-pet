@@ -64,6 +64,14 @@ def build(out: Path, root: Path = ROOT) -> Path:
     manifest = tomllib.loads(
         (root / "hanafubuki-extension.toml").read_text(encoding="utf-8")
     )
+    required = {item["entry"] for item in manifest["contributes"]["ui"]}
+    required.update(("ui/shared/main.js", "ui/shared/main.css"))
+    missing = sorted(name for name in required if not (root / name).is_file())
+    if missing:
+        raise FileNotFoundError(
+            f"Missing UI files: {', '.join(missing)}. Run 'bun run build' in web/ first."
+        )
+
     out.mkdir(parents=True, exist_ok=True)
     archive = out / f"{manifest['id']}-{manifest['version']}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as target:

@@ -25,5 +25,4 @@ jobs:
         working-directory: web
       - run: bun run test:browser
         working-directory: web
-      - run: git diff --exit-code -- ui
       - run: python scripts/package.py
