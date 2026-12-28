@@ -5,7 +5,7 @@ import type { Rectangle } from "../../live2d/silhouette";
 import type { Session } from "../../app/session";
 import { textureImages } from "../../live2d/assets";
 import { createStage, type Stage } from "../../live2d/stage";
-import { reactions, tap, type Target } from "./reactions";
+import { actorPointer, reactions, type Target } from "./reactions";
 import type { Word } from "../../shared/words";
 import Icon from "../../shared/Icon.vue";
 
@@ -96,7 +96,7 @@ watch(
   },
 );
 watch(style, (value) => stage?.change(value));
-const pointer = tap();
+const pointer = actorPointer(model);
 watch(
   () => edge,
   (next) => {
@@ -164,6 +164,7 @@ defineExpose({ react, leave, land });
       :tabindex="preview || !ready ? -1 : 0"
       @pointerdown="pointer.start"
       @mousedown="pointer.mouse"
+      @auxclick.middle.prevent
       @pointermove="move"
       @pointerleave="stage?.center()"
       @pointercancel="pointer.cancel"

@@ -1,4 +1,4 @@
-export { desktop, edges } from "./desktop";
+export { desktop, edges, pointerGestures } from "./desktop";
 import type { Rectangle } from "../src/live2d/silhouette";
 import { createStage } from "../src/live2d/stage";
 import { openModel, type Meshes } from "../src/live2d/core";

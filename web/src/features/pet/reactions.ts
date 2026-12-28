@@ -1,3 +1,4 @@
+import type { Session } from "../../app/session";
 import type { Action, Face } from "../../live2d/motion";
 import type { Word } from "../../shared/words";
 
@@ -17,7 +18,10 @@ export const actions = [
   { target: "Tail", icon: "heart", title: "happy" },
 ] as const;
 
-export function tap() {
+export function actorPointer({
+  placement,
+  drag,
+}: Pick<Session, "placement" | "drag">) {
   let start: { id: number | null; x: number; y: number } | null = null;
   const identity = (e: PointerEvent) =>
     e.pointerType === "mouse" ? null : e.pointerId;
@@ -40,6 +44,11 @@ export function tap() {
     // WebKitGTK may miss the first mouse pointerdown after an OS drag.
     mouse(e: MouseEvent) {
       if (e.button === 0) start = { id: null, x: e.clientX, y: e.clientY };
+      if (e.button === 1 && placement.value === "floating") {
+        e.preventDefault();
+        start = null;
+        void drag("middle");
+      }
     },
     move,
     cancel() {

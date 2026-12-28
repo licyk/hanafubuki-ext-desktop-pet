@@ -118,6 +118,7 @@ export function session() {
         frame.openSettings("extension:io.github.licyk.desktop-pet:preferences"),
       ),
     close: () => perform(frame.closeWindow),
-    drag: () => perform(frame.startWindowDrag),
+    drag: (button: "primary" | "middle" = "primary") =>
+      perform(() => frame.startWindowDrag(button)),
   };
 }

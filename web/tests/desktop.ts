@@ -1,4 +1,5 @@
 import { computed, createApp, h, shallowRef, ref } from "vue";
+import { actorPointer } from "../src/features/pet/reactions";
 import { defaults, type Place } from "../src/shared/words";
 import { useEdge, useEdgeSettings } from "../src/features/placement/useEdge";
 import { geometry, reports, snapSettings, notices, outputs } from "./frame";
@@ -132,7 +133,7 @@ export async function desktop() {
 
 export async function edges() {
   const prefs = shallowRef({ ...defaults });
-  const placement = computed<Place>(()=>"floating");
+  const placement = computed<Place>(() => "floating");
   const el = document.body.appendChild(document.createElement("div"));
   let floating!: ReturnType<typeof useEdge>,
     settings!: ReturnType<typeof useEdgeSettings>;
@@ -176,4 +177,37 @@ export async function edges() {
     warning,
     listeners: notices.size + reports.size,
   };
+}
+
+export function pointerGestures() {
+  const place = ref<Place>("main");
+  const drags: string[] = [];
+  const pointer = actorPointer({
+    placement: computed(() => place.value),
+    drag: async (button = "primary") => {
+      drags.push(button);
+      return true;
+    },
+  });
+  const canvas = document.createElement("canvas");
+  canvas.addEventListener("mousedown", pointer.mouse);
+  const press = (button: number) =>
+    canvas.dispatchEvent(
+      new MouseEvent("mousedown", { button, cancelable: true }),
+    );
+  const main = press(1);
+  place.value = "instanceManagement";
+  const management = press(1);
+  place.value = "floating";
+  const right = press(2);
+  const left = press(0);
+  const middle = press(1);
+  const tap = pointer.end(
+    new PointerEvent("pointerup", { pointerType: "mouse", button: 1 }),
+  );
+  press(0);
+  const nextTap = pointer.end(
+    new PointerEvent("pointerup", { pointerType: "mouse" }),
+  );
+  return { main, management, right, left, middle, drags, tap, nextTap };
 }

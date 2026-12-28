@@ -33,6 +33,19 @@ try {
   await page.context().setOffline(true);
   await page.addScriptTag({ path: "../runtime/purismcore.js" });
   await page.addScriptTag({ content: chunk.code });
+  assert.deepEqual(
+    await page.evaluate(() => window.rendererChecks.pointerGestures()),
+    {
+      main: true,
+      management: true,
+      right: true,
+      left: true,
+      middle: false,
+      drags: ["middle"],
+      tap: false,
+      nextTap: true,
+    },
+  );
   const desktop = await page.evaluate(() => window.rendererChecks.desktop());
   assert.deepEqual(desktop, {
     embedded: 0,
