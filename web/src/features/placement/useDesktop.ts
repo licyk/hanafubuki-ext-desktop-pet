@@ -1,15 +1,15 @@
 import { computed, onMounted, ref, watch, type Ref } from "vue";
-import * as frame from "@hanafubuki/extension-sdk/frame";
+import type { FloatingWindowState } from "../../app/native";
 import type { Session } from "../../app/session";
 import type { Rectangle } from "../../live2d/silhouette";
 import type { Word } from "../../shared/words";
 import { windowRegion } from "./windowRegion";
 
 export function useDesktop(
-  { placement, prefs }: Pick<Session, "placement" | "prefs">,
+  { placement, prefs, native }: Pick<Session, "placement" | "prefs" | "native">,
   root: Ref<HTMLElement | undefined>,
 ) {
-  const capabilities = ref<frame.FloatingWindowState>();
+  const capabilities = ref<FloatingWindowState>();
   const topWarning = ref<Word>(),
     inputWarning = ref<Word>();
   const tracking = ref(false);
@@ -17,7 +17,7 @@ export function useDesktop(
   onMounted(async () => {
     if (placement.value !== "floating") return;
     try {
-      capabilities.value = await frame.getWindowState();
+      capabilities.value = await native.getWindowState();
     } catch {
       topWarning.value = "topFailed";
       inputWarning.value = "inputFailed";
@@ -37,7 +37,7 @@ export function useDesktop(
         active = false;
       });
       try {
-        const actual = await frame.setWindowAlwaysOnTop(wanted);
+        const actual = await native.setWindowAlwaysOnTop(wanted);
         if (active)
           topWarning.value =
             actual.alwaysOnTop === wanted ? undefined : "topFailed";
@@ -61,12 +61,12 @@ export function useDesktop(
         tracking.value = false;
         region.stop();
         region = undefined;
-        void frame.setWindowInputRegion(null).catch(() => {
+        void native.setWindowInputRegion(null).catch(() => {
           if (!region) inputWarning.value = "inputFailed";
         });
       }
       const current = windowRegion(root.value, (rectangles) => {
-        void frame.setWindowInputRegion(rectangles).catch(() => {
+        void native.setWindowInputRegion(rectangles).catch(() => {
           if (region !== current) return;
           inputWarning.value = "inputFailed";
           stop();

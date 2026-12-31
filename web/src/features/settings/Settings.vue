@@ -16,7 +16,7 @@ import Actor from "../pet/Actor.vue";
 import Icon from "../../shared/Icon.vue";
 const { model } = defineProps<{ model: Session }>();
 const { layout, t, lang, prefs, busy, system, style, problem } = model;
-const { held, warning, release } = useEdgeSettings();
+const { held, warning, release } = useEdgeSettings(model.native);
 const descriptions = {
   alwaysOnTop: "topHint",
   clickThrough: "passHint",

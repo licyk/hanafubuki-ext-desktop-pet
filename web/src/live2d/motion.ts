@@ -1,4 +1,4 @@
-import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import type { WindowEdge } from "./edge";
 import type { Parameters } from "./core";
 import { physics } from "./physics";
 import { peeking } from "./peek";

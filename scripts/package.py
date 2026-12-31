@@ -1,9 +1,9 @@
-"""Builds the extension's installable archive: ``dist/<id>-<version>.zip``.
+"""Builds the extension's installable archive: ``release/<id>-<version>.zip``.
 
 The archive holds the package's files at its root (what Hanafubuki reads)
 and nothing of the repository's development: no tests, tools, caches or Git.
 ``latest.json`` is written beside it: the update source the manifest's
-``[update] url`` names, one entry for every system, whose ``download_url``
+``update.url`` names, one entry for every system, whose ``download_url``
 is the archive as the release ``v<version>`` publishes it.
 
 Usage: ``python scripts/package.py [--out DIR]``.
@@ -15,20 +15,22 @@ import argparse
 import hashlib
 import json
 import sys
-import tomllib
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # What the package is: these files, and every file under these directories.
 FILES = (
-    "hanafubuki-extension.toml",
+    "extension.json",
     "LICENSE",
     "README.md",
+    "README.zh-CN.md",
+    "dist/index.js",
+    "dist/style.css",
 )
-DIRECTORIES = ("runtime", "ui", "schemas")
+DIRECTORIES = ("runtime", "model", "dist/assets")
 SKIPPED_PARTS = ("__pycache__",)
-# The newest release's asset, as the manifest's `[update] url` names it.
+# The newest release's asset, as the manifest's `update.url` names it.
 LATEST_ASSET = "/releases/latest/download/latest.json"
 
 
@@ -61,15 +63,16 @@ def build(out: Path, root: Path = ROOT) -> Path:
     Returns:
         The archive's path.
     """
-    manifest = tomllib.loads(
-        (root / "hanafubuki-extension.toml").read_text(encoding="utf-8")
+    manifest = json.loads(
+        (root / "extension.json").read_text(encoding="utf-8")
     )
-    required = {item["entry"] for item in manifest["contributes"]["ui"]}
-    required.update(("ui/shared/main.js", "ui/shared/main.css"))
+    required = {manifest["frontend"]["entry"]}
+    if manifest["frontend"].get("style"):
+        required.add(manifest["frontend"]["style"])
     missing = sorted(name for name in required if not (root / name).is_file())
     if missing:
         raise FileNotFoundError(
-            f"Missing UI files: {', '.join(missing)}. Run 'bun run build' in web/ first."
+            f"Missing frontend files: {', '.join(missing)}. Run 'bun run build' in web/ first."
         )
 
     out.mkdir(parents=True, exist_ok=True)
@@ -90,7 +93,7 @@ def latest(archive: Path, version: str, update_url: str) -> list[dict[str, str]]
     Args:
         archive: The archive.
         version: Its version, published as the release ``v<version>``.
-        update_url: The manifest's ``[update] url``, a GitHub release's ``latest.json``.
+        update_url: The manifest's ``update.url``, a GitHub release's ``latest.json``.
 
     Returns:
         The entries.
@@ -100,7 +103,7 @@ def latest(archive: Path, version: str, update_url: str) -> list[dict[str, str]]
     """
     if not update_url.endswith(LATEST_ASSET):
         raise ValueError(
-            f"[update] url is not a GitHub release's latest.json: {update_url}"
+            f"update.url is not a GitHub release's latest.json: {update_url}"
         )
     releases = update_url.removesuffix(LATEST_ASSET)
     return [
@@ -121,7 +124,7 @@ def main() -> int:
         The exit code.
     """
     parser = argparse.ArgumentParser(description="Build the extension's archive.")
-    parser.add_argument("--out", type=Path, default=ROOT / "dist")
+    parser.add_argument("--out", type=Path, default=ROOT / "release")
     archive = build(parser.parse_args().out)
     print(archive)
     return 0

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { onOverlayDrag } from "@hanafubuki/extension-sdk/frame";
+
 import type { Session } from "../../app/session";
 import Icon from "../../shared/Icon.vue";
 import type { Word, Place } from "../../shared/words";
@@ -53,14 +53,7 @@ async function pause() {
 }
 // The host reports the final edge before releasing this grip. A local
 // pointerup can arrive before the window manager has even moved the frame.
-let dragging = false;
-const stopOverlayDrag = onOverlayDrag((held) => {
-  if (held) dragging = true;
-  else if (dragging) {
-    dragging = false;
-    if (!edge.value) actor.value?.land();
-  }
-});
+const stopOverlayDrag = placement.value === "floating" ? model.native.onDragEnd(() => { if (!edge.value) actor.value?.land(); }) : () => {};
 async function letGo() {
   dismiss();
   await release();

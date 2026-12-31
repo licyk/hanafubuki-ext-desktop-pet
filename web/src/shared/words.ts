@@ -1,4 +1,4 @@
-import fields from "../../../schemas/settings.json";
+import fields from "./settings-fields.json";
 import type { Style } from "../live2d/motion";
 import type { Size } from "../live2d/projection";
 

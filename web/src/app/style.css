@@ -1,32 +1,6 @@
-html[data-page="pet"],
-html[data-page="pet"] body,
-html[data-page="pet"] #app {
-  background: transparent;
-  overflow: hidden;
-  block-size: 100%;
-  min-height: 0;
-}
-body {
-  margin: 0;
-}
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-.between {
-  justify-content: space-between;
-}
-.wrap {
-  flex-wrap: wrap;
-}
-.spacer {
-  flex: 1;
-}
+.hana-desktop-pet .stack { display:flex; flex-direction:column; gap:var(--space-3); min-width:0; }
+.hana-desktop-pet .row { display:flex; align-items:center; gap:var(--space-2); min-width:0; }
+.hana-desktop-pet .between { justify-content:space-between; }
+.hana-desktop-pet .wrap { flex-wrap:wrap; }
+.hana-desktop-pet .spacer { flex:1; }
+.hana-desktop-pet.hana-floating { position:absolute; inset:0; height:100%; overflow:hidden; background:transparent; }

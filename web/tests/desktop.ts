@@ -2,9 +2,10 @@ import { computed, createApp, h, shallowRef, ref } from "vue";
 import { actorPointer } from "../src/features/pet/reactions";
 import { defaults, type Place } from "../src/shared/words";
 import { useEdge, useEdgeSettings } from "../src/features/placement/useEdge";
-import { geometry, reports, snapSettings, notices, outputs } from "./frame";
+import { geometry, reports, snapSettings, notices, outputs } from "./native-fixture";
 import { useDesktop } from "../src/features/placement/useDesktop";
-import { display, changes, regions, reject } from "./frame";
+import * as native from "./native-fixture";
+import { display, changes, regions, reject } from "./native-fixture";
 
 const tick = () =>
   new Promise((resolve) =>
@@ -25,7 +26,7 @@ function mount(place: Place = "floating") {
   const el = document.body.appendChild(document.createElement("div"));
   const app = createApp({
     setup() {
-      api = useDesktop({ prefs, placement: computed(() => place) }, root);
+      api = useDesktop({ prefs, placement: computed(() => place), native }, root);
       return () =>
         h(
           "main",
@@ -139,8 +140,8 @@ export async function edges() {
     settings!: ReturnType<typeof useEdgeSettings>;
   const app = createApp({
     setup() {
-      floating = useEdge({ prefs, placement });
-      settings = useEdgeSettings();
+      floating = useEdge({ prefs, placement, native });
+      settings = useEdgeSettings(native);
       return () => h("div");
     },
   });

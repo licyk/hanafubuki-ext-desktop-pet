@@ -1,4 +1,4 @@
-import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import type { WindowEdge } from "./edge";
 import { eyeLine } from "./peek";
 import { openModel } from "./core";
 import { coverageMap, hitTest } from "./hit";

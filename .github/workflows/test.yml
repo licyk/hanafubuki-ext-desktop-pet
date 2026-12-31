@@ -4,6 +4,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      release-artifact:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,10 +24,18 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: npm ci --no-audit --no-fund
         working-directory: web
-      - run: bun run check && bun run test && bun run build
+      - run: bun run check && bun run test && bun run build && bun run check:bundle
         working-directory: web
       - run: node node_modules/playwright/cli.js install --with-deps chromium
         working-directory: web
       - run: bun run test:browser
         working-directory: web
-      - run: python scripts/package.py
+      - run: python -m pip install jsonschema
+      - run: python scripts/package.py && python scripts/verify_release.py
+      - run: bun web/node_modules/@hanafubuki/extension-sdk/src/cli.ts check
+      - uses: actions/upload-artifact@v7
+        if: inputs.release-artifact
+        with:
+          name: desktop-pet-release-build
+          path: release/
+          if-no-files-found: error

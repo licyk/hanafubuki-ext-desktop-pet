@@ -1,4 +1,4 @@
-import type { FloatingWindowState } from "@hanafubuki/extension-sdk/frame";
+import type { FloatingWindowState } from "../src/app/native";
 import type { Rectangle } from "../src/live2d/silhouette";
 
 export const display: FloatingWindowState = {
@@ -32,8 +32,8 @@ export async function notifyFrames(name: string) {
   outputs.push(name);
 }
 export const snapSettings: { enabled: boolean; release?: boolean }[] = [];
-export const geometry = {
-  edge: null as null | "bottom",
+export const geometry: import("../src/app/native").WindowGeometry = {
+  edge: null,
   capabilities: { snap: true },
 };
 export const reports = new Set<(value: typeof geometry) => void>();
@@ -50,3 +50,5 @@ export async function setWindowSnap(options: {
   snapSettings.push(options);
   return { ...geometry };
 }
+
+export function onDragEnd(_handler: () => void) { return () => {}; }

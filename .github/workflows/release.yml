@@ -1,0 +1,55 @@
+name: Release extension
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-pet-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    uses: ./.github/workflows/test.yml
+    permissions:
+      contents: read
+    with:
+      release-artifact: true
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'licyk/hanafubuki-ext-desktop-pet'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - uses: oven-sh/setup-bun@v2
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: python -m pip install jsonschema
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: desktop-pet-release-build
+          path: release/
+      - name: Publish the verified tagged archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/verify_release.py --tag "$RELEASE_TAG"
+          test "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" = "$(git rev-parse HEAD)"
+          gh release create "$RELEASE_TAG" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Hana Desktop Pet $RELEASE_TAG" --generate-notes --latest \
+            "release/io.github.licyk.desktop-pet-${RELEASE_TAG#v}.zip" release/latest.json

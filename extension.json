@@ -1,0 +1,26 @@
+{
+  "$schema": "./web/node_modules/@hanafubuki/extension-sdk/schemas/extension.schema.json",
+  "id": "io.github.licyk.desktop-pet",
+  "name": {
+    "en": "Hana · Desktop pet",
+    "zh": "小花 · 桌宠"
+  },
+  "version": "0.2.0",
+  "author": "licyk",
+  "license": "GPL-3.0-only",
+  "description": {
+    "en": "A little cat companion for your workspace, instance manager or desktop.",
+    "zh": "一只会挥手、打盹的猫娘，陪你在主界面、实例管理或桌面上工作。"
+  },
+  "engines": {
+    "hanafubuki": ">=0.5.0",
+    "sdk": ">=0.5.0"
+  },
+  "frontend": {
+    "entry": "dist/index.js",
+    "style": "dist/style.css"
+  },
+  "update": {
+    "url": "https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest/download/latest.json"
+  }
+}

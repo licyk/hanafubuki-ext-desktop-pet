@@ -1,4 +1,4 @@
-import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import type { WindowEdge } from "./edge";
 import type { Meshes } from "./core";
 
 const clips = {

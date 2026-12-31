@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import type { WindowEdge } from "../../live2d/edge";
 import type { Rectangle } from "../../live2d/silhouette";
 import type { Session } from "../../app/session";
+import { loadCore } from "../../app/resources";
 import { textureImages } from "../../live2d/assets";
 import { createStage, type Stage } from "../../live2d/stage";
 import { actorPointer, reactions, type Target } from "./reactions";
@@ -56,6 +57,7 @@ function track() {
 watch(() => tracking, track);
 async function start() {
   try {
+    await loadCore(model.api);
     const images = await textureImages();
     if (dead || !canvas.value || !layout.value) return;
     stage = createStage(

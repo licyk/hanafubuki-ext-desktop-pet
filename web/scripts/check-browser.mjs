@@ -1,4 +1,3 @@
-import { resolve } from "node:path";
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { build } from "vite";
@@ -6,9 +5,6 @@ import { build } from "vite";
 const output = await build({
   configFile: false,
   define: { "process.env.NODE_ENV": JSON.stringify("production") },
-  resolve: {
-    alias: { "@hanafubuki/extension-sdk/frame": resolve("tests/frame.ts") },
-  },
   assetsInclude: ["**/*.moc3"],
   build: {
     lib: {

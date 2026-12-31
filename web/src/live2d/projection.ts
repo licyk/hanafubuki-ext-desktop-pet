@@ -1,4 +1,4 @@
-import type { WindowEdge } from "@hanafubuki/extension-sdk/frame";
+import type { WindowEdge } from "./edge";
 import type { Model } from "./core";
 export type Size = "small" | "normal" | "large";
 export function projection(

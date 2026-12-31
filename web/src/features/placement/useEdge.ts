@@ -1,5 +1,6 @@
 import { onMounted, onScopeDispose, ref, watch } from "vue";
-import * as frame from "@hanafubuki/extension-sdk/frame";
+import type { NativeControl, WindowGeometry } from "../../app/native";
+import type { WindowEdge } from "../../live2d/edge";
 import type { Session } from "../../app/session";
 import type { Word } from "../../shared/words";
 
@@ -8,18 +9,18 @@ const inspect = "read-edge",
   release = "release-edge";
 export function useEdge({
   prefs,
-  placement,
-}: Pick<Session, "prefs" | "placement">) {
-  const edge = ref<frame.WindowEdge | null>(null);
+  placement, native,
+}: Pick<Session, "prefs" | "placement" | "native">) {
+  const edge = ref<WindowEdge | null>(null);
   const warning = ref<Word>();
   let last: Status | undefined;
   let revision = 0;
   const cleanup: (() => void)[] = [];
   function announce(state: Status) {
     last = state;
-    void frame.notifyFrames(state).catch(() => {});
+    void native.notifyFrames(state).catch(() => {});
   }
-  function observe(value: frame.WindowGeometry) {
+  function observe(value: WindowGeometry) {
     const supported = value.capabilities.snap;
     warning.value =
       supported || !prefs.value.peek ? undefined : "peekUnsupported";
@@ -34,7 +35,7 @@ export function useEdge({
   async function configure(once = false) {
     const epoch = ++revision;
     try {
-      const value = await frame.setWindowSnap({
+      const value = await native.setWindowSnap({
         enabled: prefs.value.peek,
         release: once,
       });
@@ -49,8 +50,8 @@ export function useEdge({
   onMounted(() => {
     if (placement.value !== "floating") return;
     cleanup.push(
-      frame.onWindowGeometryChanged(observe),
-      frame.onFrameNotice((name, from) => {
+      native.onWindowGeometryChanged(observe),
+      native.onFrameNotice((name, from) => {
         if (from !== "preferences") return;
         if (name === inspect && last) announce(last);
         if (name === release && edge.value) void configure(true);
@@ -72,10 +73,10 @@ export function useEdge({
 
 // Only the floating page has native window authority. Ask that page and
 // update the control after it reports the observed state.
-export function useEdgeSettings() {
+export function useEdgeSettings(native: NativeControl) {
   const held = ref(false),
     warning = ref<Word>();
-  const stop = frame.onFrameNotice((name, from) => {
+  const stop = native.onFrameNotice((name, from) => {
     if (from !== "desktop") return;
     held.value = name === "edge-held";
     warning.value =
@@ -87,7 +88,7 @@ export function useEdgeSettings() {
   });
   async function ask(name: string) {
     try {
-      await frame.notifyFrames(name);
+      await native.notifyFrames(name);
     } catch {
       warning.value = "peekFailed";
     }
