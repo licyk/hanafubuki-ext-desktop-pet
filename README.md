@@ -8,7 +8,7 @@ Hana is a Live2D companion who blinks, waves, twitches her ears and takes naps w
 
 ## Getting started
 
-1. Use Hanafubuki 0.5.0 or newer (Extension System v2). Version 0.2.0 is a breaking migration and does not support 0.4.x. Download the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest), then install and enable it in the extension manager. The source archives are for development.
+1. Use Hanafubuki 0.5.3 or newer (Extension System v2). Version 0.2.0 is a breaking migration and does not support 0.4.x. Download the extension ZIP from [Releases](https://github.com/licyk/hanafubuki-ext-desktop-pet/releases/latest), then install and enable it in the extension manager. The source archives are for development.
 2. Hana starts in the lower-right corner of the home screen. Tap her head, ears, hand or tail, or focus her and press Enter. You can also choose a reaction from her menu.
 3. Hover above Hana to reveal the controls. When she hangs from the top edge, look below her instead. The controls hide when the pointer leaves. Drag the grip to move her. In the floating desktop window, you can also hold the middle mouse button over the Live2D canvas and drag. Use the menu to switch between home, the instance manager and a floating desktop window. Close the destination to return home.
 4. Open settings to reset her position, preview sizes, adjust pointer tracking, naps and speech bubbles, or pause animation. Turn off "Hide controls until hovered" to keep the grip, menu and close button visible at all times. Tracking works only within Hana’s area. Reduced motion in the system or extension keeps expressions, bubbles and the menu available.

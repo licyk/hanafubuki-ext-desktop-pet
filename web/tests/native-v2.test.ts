@@ -24,8 +24,8 @@ test("translates native input and snap to v2 control payloads", async () => {
     edge: "bottom", capabilities: { snap: true },
   });
   expect(calls).toEqual([
-    ["desktop", { kind: "inputRegion", region: { width: 248, height: 344, rectangles: [[5, 6, 12, 14]] } }],
-    ["desktop", { kind: "inputRegion", region: null }],
+    ["desktop", { width: 248, height: 344, rectangles: [[5, 6, 12, 14]] }],
+    ["desktop", null],
     ["desktop", { kind: "geometry", request: { kind: "snap", options: { enabled: true }, release: true } }],
   ]);
 });

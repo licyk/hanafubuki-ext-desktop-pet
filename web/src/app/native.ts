@@ -1,4 +1,4 @@
-import type { ExtensionApi, ExtensionWindowAction } from "@hanafubuki/extension-sdk";
+import type { ExtensionApi } from "@hanafubuki/extension-sdk";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import type { Rectangle } from "../live2d/silhouette";
@@ -7,19 +7,16 @@ export interface FloatingWindowState { alwaysOnTop: boolean | null; inputRegion:
 export interface WindowGeometry { edge: WindowEdge | null; capabilities: { snap: boolean } }
 const ID = "desktop";
 const TOPIC = "hana:desktop-status";
-export function currentWindowLabel() {
-  try { return getCurrentWindow().label; } catch { return "main"; }
-}
 export function geometryRequest(api: ExtensionApi, request: Record<string, unknown>) {
   return api.windows.control<WindowGeometry>(ID, { kind: "geometry", request }).then(value => {
     if (!value) throw Error("Window geometry unavailable");
     return value;
   });
 }
-function subscribeNative(topic: string, handler: () => void) {
+function subscribeNative(windowLabel: string, topic: string, handler: () => void) {
   let stopped = false;
   let stop: (() => void) | undefined;
-  void listen(topic, handler, { target: currentWindowLabel() }).then(fn => {
+  void listen(topic, handler, { target: windowLabel }).then(fn => {
     if (stopped) fn(); else stop = fn;
   }).catch(() => {});
   return () => { stopped = true; stop?.(); };
@@ -37,12 +34,9 @@ export function native(api: ExtensionApi, source: "desktop" | "preferences" | "p
       return actual;
     },
     async setWindowInputRegion(rectangles: Rectangle[] | null) {
-      // v0.5.0 SDK declares object-shaped rectangles without dimensions,
-      // but the released native command decodes InputRegion as viewport
-      // dimensions plus four-element arrays. Match the actual wire contract.
       const region = rectangles === null ? null : { ...viewport(), rectangles };
       try {
-        await api.windows.control(ID, { kind: "inputRegion", region } as unknown as ExtensionWindowAction);
+        await api.windows.setInputRegion(ID, region);
       } catch (error) {
         api.logger.warn("Native input region failed", String(error));
         throw error;
@@ -60,8 +54,8 @@ export function native(api: ExtensionApi, source: "desktop" | "preferences" | "p
         .then(value => { if (!stopped) handler(value); }).catch(() => {});
       const drop = () => void geometryRequest(api, { kind: "drop" })
         .then(value => { if (!stopped) handler(value); }).catch(() => {});
-      const a = subscribeNative("extension-window-desktop-changed", read);
-      const b = subscribeNative("extension-window-drag-ended", drop);
+      const a = subscribeNative(api.meta.windowLabel, "extension-window-desktop-changed", read);
+      const b = subscribeNative(api.meta.windowLabel, "extension-window-drag-ended", drop);
       let stopMove: (() => void) | undefined;
       let settle = 0;
       try {
@@ -74,7 +68,7 @@ export function native(api: ExtensionApi, source: "desktop" | "preferences" | "p
         stopped = true; a(); b(); stopMove?.(); window.clearTimeout(settle);
       };
     },
-    onDragEnd(handler: () => void) { return subscribeNative("extension-window-drag-ended", handler); },
+    onDragEnd(handler: () => void) { return subscribeNative(api.meta.windowLabel, "extension-window-drag-ended", handler); },
     notifyFrames(name: string) { return api.events.emit(TOPIC, { name, source }); },
     onFrameNotice(listener: (name: string, from: string) => void) {
       const sub = api.events.on(TOPIC, (payload, owner) => {
